@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3 (not built yet)
+
+* Receive threshold moved to about 1.45 V below idle (R5 4.99 k), after measuring a real system. The simulation now includes the measured pulse shape.
+* Fixed the converter footprint: its body outline was mirrored with respect to the pins. The converter moved up 2 mm.
+* Case: posts that hold the board down, USB opening that takes a plug.
+
 ## 1.2 (not built yet)
 
 Powered from the bus through an isolated converter, always on. TX enable jumper, 3V3 link and bus power jumper removed. USB-C programs the ESP32-C3. Bigger board (80 x 62 mm), snap-fit case, cheaper to assemble (fewer extended parts, big parts soldered by hand).

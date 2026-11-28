@@ -20,7 +20,7 @@ TAG = "51150000"  # first group of every uuid made here, so a second run replace
 # text, x, y (baseline centre or start), cap height mm, anchor, weight, tracking
 LABELS = [
     ("SCS INTERFACE", 108.4, 103.4, 1.8, "start", 600, 0.05),
-    ("REV 1.0", 108.4, 105.9, 1.2, "start", 400, 0.18),
+    ("REV 1.3", 108.4, 105.9, 1.2, "start", 400, 0.18),
     ("DESIGNED BY", 108.4, 145.0, 1.0, "start", 400, 0.12),
     ("STEFANO ROSSI", 108.4, 148.4, 1.6, "start", 600, 0.06),
     ("SCS BUS", 105.0, 117.4, 1.5, "middle", 600, 0.08),
@@ -42,7 +42,7 @@ LABELS = [
     ("USER", 151.4, 125.4, 1.2, "middle", 400, 0.1),
     ("BUS ON", 113.5, 111.2, 1.2, "middle", 400, 0.08),
     ("QWIIC", 168.7, 99.0, 1.2, "middle", 600, 0.1),
-    ("5V ISOLATED", 151.0, 100.2, 1.2, "middle", 400, 0.08),
+    ("5V ISOLATED", 164.5, 102.4, 1.2, "middle", 400, 0.08),
     ("V+", 130.0, 117.3, 1.2, "middle", 400, 0.05),
     ("0V", 130.0, 134.1, 1.2, "middle", 400, 0.05),
     ("SIG", 129.8, 106.1, 1.2, "middle", 400, 0.05),
@@ -203,7 +203,7 @@ def main():
     items += waveform(116.4, 105.0, 1.0, 0.9)
     y = 89.0
     while y < 147.0:
-        if not (118.5 < y < 130.0 or 86.5 < y < 99.5):  # isolator and converter
+        if not (118.5 < y < 130.0 or 86.5 < y < 100.5):  # isolator and converter
             items.append(line((143.5, y), (143.5, min(y + 1.2, 147.0))))
         y += 2.2
 

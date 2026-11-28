@@ -2,6 +2,7 @@
 
 usage: python check.py            (set NGSPICE if ngspice_con is not found)
 """
+import math
 import os
 import shutil
 import subprocess
@@ -16,7 +17,7 @@ NGSPICE = os.environ.get("NGSPICE") or shutil.which("ngspice_con") or str(
     Path.home() / "tools/ngspice/Spice64/bin/ngspice_con.exe")
 
 # component values used in the schematic
-VALUES = dict(L="100u", RDAMP="1k", RTOP="100k", RSIG="5.1k", RREF="4.7k",
+VALUES = dict(L="100u", RDAMP="1k", RTOP="100k", RSIG="4.99k", RREF="4.7k",
               CSIG="220p", CREF="10u", RHYS="1Meg", COS="1n", ROS="100k",
               RTX="100", LTX="10u")
 
@@ -81,6 +82,39 @@ def rx_case(name, **kw):
     check(name, ok, f"{len(found)}/10 pulses, width {span}")
 
 
+def measured(starts, depth, over, tau=150e-6, width=34e-6, edge=2e-6):
+    """The shape seen on a real 2 wire video system (28 Nov 2026): a dip of about 3 V under
+    idle, then a bounce above idle that dies out. PWL of volts under idle."""
+    def left(t, since):                       # bounce still there, volts under idle
+        return -over * math.exp(-(t - since) / tau)
+
+    pts, since = [(0, 0)], None
+    for k, a in enumerate(starts):
+        if since is not None:
+            t = since + 15e-6
+            while t < a - 1e-6:
+                pts.append((t, left(t, since)))
+                t += 25e-6
+        pts += [(a, 0 if since is None else left(a, since)), (a + edge, depth),
+                (a + width, depth), (a + width + edge, -over)]
+        since = a + width + edge
+    pts += [(since + t, left(since + t, since)) for t in (25e-6, 75e-6, 150e-6, 300e-6, 900e-6)]
+    return "PWL(" + " ".join(f"{x:.9f} {y:.4f}" for x, y in pts) + ")"
+
+
+def measured_case(name, depth, over, **kw):
+    # five frame bytes: a dense one (every bit a pulse) and sparse ones, as on the screen
+    bits = [1, 0, 1, 0, 0, 1, 0, 1, 0, 0] + [1] * 20 + [1, 0, 0, 0, 0, 0, 0, 0, 1, 0] * 2
+    starts = [1e-3 + i * 104e-6 for i, v in enumerate(bits) if v]
+    s = run(OTHER=measured(starts, depth, over), AMP=1,
+            TSTOP=f"{starts[-1] * 1e3 + 1:.2f}m", **kw)
+    found = [p for p in pulses(s["t"], s["rx"] < 0.8) if p[0] > 0.5e-3]
+    widths = [w * 1e6 for _, w in found]
+    ok = len(found) == len(starts) and all(22 <= w <= 55 for w in widths)
+    span = f"{min(widths):.1f}-{max(widths):.1f} us" if widths else "none"
+    check(name, ok, f"{len(found)}/{len(starts)} pulses, width {span}")
+
+
 def main():
     # receiver across the whole range, comparator offset +-5 mV included
     for vrest in (20, 27, 28):
@@ -90,6 +124,12 @@ def main():
                         VREST=vrest, AMP=amp, VOS=vos)
     rx_case("RX terminals swapped", AMP=4,
             TERM="Va 0 ja 0\nVb jb busp 0")
+
+    # the measured shape, and a weaker and a stronger version of it
+    for depth, over in ((3.0, 1.2), (2.0, 1.2), (3.0, 2.0), (4.0, 1.5)):
+        for vos in (-0.005, 0.005):
+            measured_case(f"RX measured shape, dip {depth} V bounce {over} V offset "
+                          f"{vos*1e3:+.0f} mV", depth, over, VREST=27, VOS=vos)
 
     for f in (1e6, 5e6):
         s = run(NOISE="0.5", FNOISE=f, TSTOP="1m", STEP="0.02u")

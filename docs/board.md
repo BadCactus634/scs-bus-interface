@@ -35,7 +35,7 @@
 
 **Input.** A resettable fuse, one 100 µH inductor per wire damped by 1 k, a bridge rectifier and a TVS. The inductors sit in front so that the capacitance of bridge and TVS does not load the high frequencies of video door entry systems. In the model the board still shows a few hundred ohm at 39 MHz at worst, depending on the inductors' parasitics: **check the video with the board connected.**
 
-**Receiver.** Two dividers from the rectified bus into an LM393. One is fast and sees the pulses. The other has a 10 µF capacitor, keeps the average and sits about 1.7 V lower: that is the threshold, and it moves with the bus.
+**Receiver.** Two dividers from the rectified bus into an LM393. One is fast and sees the pulses. The other has a 10 µF capacitor, keeps the average and sits about 1.45 V lower: that is the threshold, and it moves with the bus.
 
 **Transmitter.** The signal is AC coupled (1 nF, 100 k) into a Schmitt buffer, so a pulse can only last so long. The MOSFET pulls the bus through 100 Ω (1 W) and 10 µH. It protects against a stuck output, not against firmware that keeps sending pulses forever.
 
@@ -80,6 +80,6 @@
 
 ## Simulation
 
-`sim/check.py` runs the front end in ngspice and checks 23 conditions: every pulse detected with the bus at 20, 27 and 28 V, pulses of 3 and 6 V and the comparator offset at both extremes; swapped terminals; no false pulse with 1 Vpp of 1 and 5 MHz; a 35 µs transmit pulse and 8 bits in a row at both extremes of buffer and MOSFET thresholds; release of a stuck transmitter (79 to 143 µs). All pass.
+`sim/check.py` runs the front end in ngspice and checks 31 conditions: every pulse detected with the bus at 20, 27 and 28 V, pulses of 3 and 6 V, the shape measured on a real system (dip and bounce, also weaker and stronger) and the comparator offset at both extremes; swapped terminals; no false pulse with 1 Vpp of 1 and 5 MHz; a 35 µs transmit pulse and 8 bits in a row at both extremes of buffer and MOSFET thresholds; release of a stuck transmitter (79 to 143 µs). All pass.
 
 The simulation uses simplified models, in particular for the bus and its power supply. It does not replace measurements.

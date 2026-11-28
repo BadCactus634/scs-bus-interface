@@ -1,4 +1,5 @@
-"""Two part snap-fit case for the SCS interface board, printable without supports.
+"""Two part snap-fit case for the SCS interface board, printable without supports
+(print the lid with its outer face on the bed).
 
 usage: python case.py     (build123d)    writes case-base.stl/.step and case-lid.stl/.step
 
@@ -30,14 +31,14 @@ LEDS = [(57.8, 30), (57.8, 33.5), (57.8, 37), (11.5, 25.2)]  # PWR, ACT, USR, BU
 
 # openings in the walls: (wall, centre along the wall, width, height above the board top)
 TERMINAL = ("left", at(0, 37)[1], 12.5, 13.0)    # J1, wire side faces the left wall (board 7.9 mm)
-USB = ("bottom", at(62, 0)[0], 10.0, 4.2)        # J2
+USB = ("bottom", at(62, 0)[0], 12.5, 5.2, 1.9)   # J2, wide enough for the plug overmold
 QWIIC = ("top", at(68.7, 0)[0], 8.5, 4.8)        # J4
 WINDOWS = [("bottom", -12.0), ("bottom", 8.0), ("top", -12.0), ("top", 8.0)]  # snap windows
 
 
 def opening(spec, extra=0.0):
-    wall, c, w, h = spec
-    z0, z1 = ZT - 0.4, ZT + h
+    wall, c, w, h, *below = spec
+    z0, z1 = ZT - (below[0] if below else 0.4), ZT + h
     if wall in ("left", "right"):
         sx, sy, px, py = 2 * WALL + 2.5 + extra, w, (-1 if wall == "left" else 1) * (OW / 2 - WALL / 2), c
     else:
@@ -66,6 +67,11 @@ def lid():
     lw, lh = IW - 2 * LIPGAP, IH - 2 * LIPGAP
     p = Box(OW, OH, LID, align=MIN)
     p += Pos(0, 0, -LIP) * Box(lw, lh, LIP, align=MIN) - Pos(0, 0, -LIP) * Box(lw - 2.6, lh - 2.6, LIP, align=MIN)
+    for x, y in HOLES:                           # posts that hold the board down on the standoffs
+        cx, cy = at(x, y)
+        drop = HB - ZT - 0.1
+        p += Pos(cx, cy, -drop) * Cylinder(2.75, drop, align=MIN)
+        p -= Pos(cx, cy, -drop) * Cylinder(1.65, 1.2, align=MIN)
     for wall, x in WINDOWS:                      # snap bumps, 0.35 mm into the windows
         y = (-1 if wall == "bottom" else 1) * (lh / 2 + 0.25)
         p += Pos(x, y, -1.5) * Box(5, 0.5, 1.0)

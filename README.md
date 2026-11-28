@@ -4,7 +4,7 @@ A small board that reads and writes the BTicino / Legrand SCS bus (MyHOME automa
 
 ![The board](docs/images/board-angle.png)
 
-> **Status: revision 1.2, not built yet.** The circuit passes simulation, ERC and DRC, but no board has been assembled and nothing has been connected to a real bus. The pulse amplitude on the bus is still to be measured. If you order it now you are ordering a prototype. Photos of the real board will land here when it arrives.
+> **Status: revision 1.3, not built yet.** The circuit passes simulation, ERC and DRC, and the receiver was tuned on [measurements](docs/measurements.md) of a real MyHOME automation bus (the video door entry is still to be measured), but no board has been assembled or connected to a bus. If you order it now you are ordering a prototype. Photos of the real board will land here when it arrives.
 
 I'm an electrician, and I wanted to open my door and control a MyHOME installation from my own software without buying a gateway for every house.
 
@@ -25,10 +25,10 @@ I'm an electrician, and I wanted to open my door and control a MyHOME installati
 | | |
 |---|---|
 | [The SCS bus](docs/scs-bus.md) | voltages, signal, telegrams, installation limits, and how sure each number is |
-| [The board](docs/board.md) | block diagram, circuit, connectors, jumpers, test points, simulation |
+| [The board](docs/board.md) | block diagram, circuit, connectors, test points, simulation |
 | [Panels and MyHOME_Suite](docs/myhome.md) | DIN modules, power supplies, configuration, OpenWebNet |
 | [Case](docs/case.md) | printable snap-fit case |
-| [Measurements](docs/measurements.md) | what to check with an oscilloscope before trusting any of this |
+| [Measurements](docs/measurements.md) | what was measured on a real bus, and how to measure yours |
 | [Ordering](docs/ordering.md) | JLCPCB files, costs, bring up |
 | [Sources](docs/sources.md) | everything I read |
 | [Schematic (PDF)](docs/scs-interface.pdf) | |
@@ -39,7 +39,8 @@ I'm an electrician, and I wanted to open my door and control a MyHOME installati
 hardware/     KiCad project and the scripts that draw, place, route and export it
 production/   gerbers, BOM and placement file for JLCPCB
 case/         3D printable case (build123d, STL, STEP)
-sim/          ngspice model of the front end and its checks
+sim/          ngspice model of the front end, its checks, and replay of oscilloscope captures
+tools/         owmonitor.py, a read only OpenWebNet logger
 docs/         documentation and renders
 ```
 
@@ -65,4 +66,4 @@ Released under the [MIT licence](LICENSE). Third party material is listed in [TH
 
 ## In italiano
 
-Scheda per leggere e scrivere sul bus SCS BTicino (automazione MyHOME e videocitofono 2 fili) con un ESP32. È la revisione 1.0, ancora da costruire e provare. La documentazione è in inglese perché SCS si usa anche fuori dall'Italia; il racconto in italiano è su [natmus.net](https://natmus.net).
+Scheda per leggere e scrivere sul bus SCS BTicino (automazione MyHOME e videocitofono 2 fili) con un ESP32. È la revisione 1.3, ancora da costruire e provare. La documentazione è in inglese perché SCS si usa anche fuori dall'Italia; il racconto in italiano è su [natmus.net](https://natmus.net).

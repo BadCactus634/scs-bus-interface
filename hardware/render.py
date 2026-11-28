@@ -45,7 +45,7 @@ PARTS = {
     "lcsc:CONN-TH_2P-P3.81_KF2EDGR-3.81-2P": ("C441182", 0, -2.4),
     "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A": ("C318884", 0, 0),
     "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12": ("C165948", 0, 0),
-    "scs:Converter_URB_S_6WR3": ("C3031185", 0, 0),
+    "scs:Converter_URB_S_6WR3": ("C3031185", 8.89, -2.25, 12.0),
 }
 
 
@@ -61,7 +61,7 @@ def end_of(text, start):
 
 def add_models(text, extra):
     """Give these footprints the model downloaded with easyeda2kicad --3d into extra/<code>."""
-    for footprint, (code, nx, ny) in PARTS.items():
+    for footprint, (code, nx, ny, *nz) in PARTS.items():
         mod = next(extra.glob(f"{code}.pretty/*.kicad_mod"), None)
         step = next(extra.glob(f"{code}.3dshapes/*.step"), None)
         if not mod or not step:
@@ -73,6 +73,8 @@ def add_models(text, extra):
         block = re.sub(r'\(model\s+"[^"]*"', f'(model "{step.as_posix()}"', block)
         block = re.sub(r"(\(offset\s*\(xyz\s+)([-\d.]+)(\s+)([-\d.]+)",
                        lambda m: f"{m[1]}{float(m[2]) + nx:.3f}{m[3]}{float(m[4]) + ny:.3f}", block)
+        block = re.sub(r"(\(offset\s*\(xyz\s+[-\d.]+\s+[-\d.]+\s+)([-\d.]+)",
+                       lambda m: f"{m[1]}{float(m[2]) + sum(nz):.3f}", block)
         at = text.find(f'(footprint "{footprint}"')
         while at >= 0:
             end = end_of(text, at)

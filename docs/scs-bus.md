@@ -34,7 +34,8 @@ What a device normally draws, in mA (official, maximum values): 2 module control
 | Logic 0 | the sender pulls the bus down for about 34 µs, then releases it | community, consistent |
 | Logic 1 | no pulse | community, consistent |
 | Byte | 1 start bit, 8 data bits LSB first, like a UART | community |
-| Pulse depth | 28 V to 22 V (Stapelberg, door entry) or 27 V to about 24 V (guidopic) | community, **they disagree** |
+| Pulse depth | 28 V to 22 V (Stapelberg, door entry) or 27 V to about 24 V (guidopic) | community, they disagree |
+| Pulse depth, measured here | 2.8 to 4.2 V below 27 V idle, then a 1 to 1.5 V bounce above idle | one MyHOME automation system, [measurements](measurements.md) |
 | Video on 2 wire systems | modulated carriers in the MHz range | **unverified** |
 
 A normal UART cannot read the line directly because the low time is only a third of the bit: sample at about 20 % of the bit, or stretch the pulse, or capture edges with a peripheral such as the ESP32 RMT.
