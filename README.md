@@ -27,6 +27,7 @@ I'm an electrician, and I wanted to open my door and control a MyHOME installati
 | [The SCS bus](docs/scs-bus.md) | voltages, signal, telegrams, installation limits, and how sure each number is |
 | [The board](docs/board.md) | block diagram, circuit, connectors, test points, simulation |
 | [Panels and MyHOME_Suite](docs/myhome.md) | DIN modules, power supplies, configuration, OpenWebNet |
+| [The OpenWebNet gateway](docs/openwebnet-gateway.md) | the gateway's own protocol: frames, sessions, login, and a read only explorer |
 | [Case](docs/case.md) | printable snap-fit case |
 | [Measurements](docs/measurements.md) | what was measured on a real bus, and how to measure yours |
 | [Ordering](docs/ordering.md) | JLCPCB files, costs, bring up |
@@ -40,7 +41,7 @@ hardware/     KiCad project and the scripts that draw, place, route and export i
 production/   gerbers, BOM and placement file for JLCPCB
 case/         3D printable case (build123d, STL, STEP)
 sim/          ngspice model of the front end, its checks, and replay of oscilloscope captures
-tools/         owmonitor.py, a read only OpenWebNet logger
+tools/        owmonitor.py, a read only OpenWebNet logger and decoder
 docs/         documentation and renders
 ```
 

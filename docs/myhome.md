@@ -54,8 +54,4 @@ The official documents are on [Legrand's developer site](https://developer.legra
 
 ## Looking at a gateway without touching it
 
-`tools/owmonitor.py` opens a *monitor* session on a MyHOME gateway (OpenWebNet, TCP port 20000) and writes every event to a log. A monitor session only listens: the script has no code that sends a command. It logs in once with the OPEN password (typed at the prompt, never stored) and stops if the gateway refuses or asks for the newer SHA login. Only use it on a system you own or may look at.
-
-    python tools/owmonitor.py 192.168.1.x --seconds 120
-
-What a gateway of the kind this project looks at does on its own: about every 22 seconds a frame of the gateway group (WHO 13), followed by bursts of status frames from the same few devices. That is why a bus that nobody touches is not silent. A log of a few minutes was matched with the oscilloscope captures.
+See [the OpenWebNet gateway protocol](openwebnet-gateway.md): how the frames, the sessions and the login work, and `tools/owmonitor.py`, a read only logger and decoder for it.
