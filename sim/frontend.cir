@@ -1,0 +1,75 @@
+* SCS bus front end, bus side. check.py fills the {{...}} fields.
+
+* ---- bus: supply plus another node pulling pulses ----
+Vrest busp0 0 DC {{VREST}}
+Bbus busp1 0 V = V(busp0) - {{AMP}}*V(other) + {{NOISE}}*sin(6.283185*{{FNOISE}}*time)
+Rbus busp1 busp {{RBUS}}
+Vother other 0 {{OTHER}}
+
+* terminal order, swapped to test polarity
+{{TERM}}
+
+* ---- input: PTC, two damped inductors, bridge, TVS capacitance ----
+Rptc ja in1 1
+L1 in1 ac1 {{L}} IC=0
+Rd1 in1 ac1 {{RDAMP}}
+L2 jb ac2 {{L}}
+Rd2 jb ac2 {{RDAMP}}
+D1 ac1 vp DBR
+D2 ac2 vp DBR
+D3 0 ac1 DBR
+D4 0 ac2 DBR
+Ctvs vp 0 400p
+
+* ---- bus side supply: diode, resistor, capacitor, load ----
+Dsup vp s1 D4148
+Rsup s1 s2 1k
+Csup s2 0 10u
+Iload s2 0 {{ILOAD}}
+Vcc vcc 0 3.3
+
+* ---- receiver: fast and slow divider, open drain comparator ----
+Rs1 vp s {{RTOP}}
+Rs2 s 0 {{RSIG}}
+Cs s 0 {{CSIG}}
+Rr1 vp ref {{RTOP}}
+Rr2 ref 0 {{RREF}}
+Cref ref 0 {{CREF}}
+Rhys rxout s {{RHYS}}
+Bcmp cmpi 0 V = 0.5 + 0.5*tanh((V(ref)-V(s)+{{VOS}})*3000)
+Rcmp cmpi cmpd 1k
+Ccmp cmpd 0 1.3n
+Scmp rxout 0 cmpd 0 SOD
+Rpu vcc rxout 4.7k
+
+* ---- transmitter: AC coupled limiter, Schmitt buffer, MOSFET ----
+Vtx tx 0 {{TX}}
+Cos tx nd {{COS}}
+Ros nd 0 {{ROS}}
+Dcl 0 nd DSCH
+Dclh nd vcc DSCH
+* Schmitt buffer as a switch with hysteresis
+Sbh vcc bufo nd 0 SBUF
+Rbl bufo 0 1k
+Rg bufo gate 100
+Rgpd gate 0 100k
+M1 drain gate 0 0 NFET L=1u W=1u
+Cgs gate 0 300p
+Rtx vp txa {{RTX}}
+Ltx txa drain {{LTX}}
+Dfly drain vp D4148
+
+.model DBR D(IS=7n N=1.9 RS=40m CJO=15p BV=1000)
+.model D4148 D(IS=4n N=1.9 RS=0.6 CJO=2p BV=100)
+.model DSCH D(IS=100n N=1.05 RS=2 CJO=8p BV=40)
+.model SOD SW(VT=0.5 VH=0.1 RON=20 ROFF=100Meg)
+.model SBUF SW(VT={{VT}} VH={{VH}} RON=30 ROFF=100Meg)
+.model NFET NMOS(LEVEL=1 VTO={{VTO}} KP=4 CBD=60p)
+
+.options method=gear reltol=1e-3
+.control
+tran {{STEP}} {{TSTOP}} 0 {{STEP}}
+wrdata {{OUT}} v(vp) v(rxout) v(gate) v(drain) v(s) v(ref) v(ja,jb)
+quit
+.endc
+.end

@@ -1,0 +1,66 @@
+# SCS bus interface
+
+A small board that reads and writes the BTicino / Legrand SCS bus (MyHOME automation and 2 wire video door entry) and talks to it with an ESP32-C3 over WiFi, USB or UART.
+
+![The board](docs/images/board-angle.png)
+
+> **Status: revision 1.0, not built yet.** The circuit passes simulation, ERC and DRC, but no board has been assembled and nothing has been connected to a real bus. The pulse amplitude on the bus is still to be measured. If you order it now you are ordering a prototype. Photos of the real board will land here when it arrives.
+
+I'm an electrician, and I wanted to open my door and control a MyHOME installation from my own software without buying a gateway for every house.
+
+## What it does
+
+* Receives and transmits on the 2 wire bus, either polarity.
+* Galvanically isolated: the bus side is powered by the bus (about 6 mA), the logic side by USB.
+* The receive threshold follows the bus level, so it does not care whether the bus sits at 20 or 28 V.
+* The transmit pulse is limited in hardware: if the firmware hangs with the output high, the bus is released within 200 µs.
+* A solder jumper keeps the transmitter disconnected until you close it, so the first tests are listen only.
+* ESP32-C3 with USB-C, a UART header for a Raspberry Pi and a Qwiic connector (I2C or UART).
+* Reset, boot and user buttons, LEDs for power, bus power, activity and one free for you.
+
+![Top view](docs/images/board-top.png)
+
+## Documentation
+
+| | |
+|---|---|
+| [The SCS bus](docs/scs-bus.md) | voltages, signal, telegrams, installation limits, and how sure each number is |
+| [The board](docs/board.md) | block diagram, circuit, connectors, jumpers, test points, simulation |
+| [Panels and MyHOME_Suite](docs/myhome.md) | DIN modules, power supplies, configuration, OpenWebNet |
+| [Measurements](docs/measurements.md) | what to check with an oscilloscope before trusting any of this |
+| [Ordering](docs/ordering.md) | JLCPCB files, costs, bring up |
+| [Sources](docs/sources.md) | everything I read |
+| [Schematic (PDF)](docs/scs-interface.pdf) | |
+
+## Layout of the repository
+
+```
+hardware/     KiCad project and the scripts that draw, place, route and export it
+production/   gerbers, BOM and placement file for JLCPCB
+sim/          ngspice model of the front end and its checks
+docs/         documentation and renders
+```
+
+The board is generated from `hardware/parts.py`: edit the table, run `cad run schematic.py`, then `sh build_board.sh`. The scripts use [text-to-cad](https://github.com/earthtojake/text-to-cad) to drive KiCad without its interface. You can also just open the `.kicad_pro` in a recent KiCad (the files are saved by a 10.99 nightly; for KiCad 10 use `kicad-cli project downgrade`).
+
+## Not included
+
+Firmware. It comes after the board has been measured and tested. [ESPHome SCS Bridge](https://github.com/r0bb10/ESPHome-SCS-Bridge) expects the same signal polarity as this board (RX idle high, TX high drives a pulse) and uses an external interface circuit.
+
+## Safety
+
+The SCS bus is SELV, but it is in the same building as 230 V. Work on the bus terminals only, and know what you are touching. In an apartment block the door entry riser is shared: connect on your own branch and ask the administrator first. A door that opens over WiFi needs passwords and must not be exposed to the Internet.
+
+This project is not made or endorsed by BTicino or Legrand. SCS, MyHOME and BTicino are their trademarks.
+
+## Credits
+
+Designed by **Stefano Rossi**, [natmus.net](https://natmus.net), [@BadCactus634](https://github.com/BadCactus634).
+
+It would not exist without the people who studied this bus first: G. Pagani (guidopic), Michael Stapelberg, r0bb10 and the others listed in [sources](docs/sources.md).
+
+Released under the [MIT licence](LICENSE). Third party material is listed in [THIRD-PARTY.md](THIRD-PARTY.md).
+
+## In italiano
+
+Scheda per leggere e scrivere sul bus SCS BTicino (automazione MyHOME e videocitofono 2 fili) con un ESP32. È la revisione 1.0, ancora da costruire e provare. La documentazione è in inglese perché SCS si usa anche fuori dall'Italia; il racconto in italiano è su [natmus.net](https://natmus.net).

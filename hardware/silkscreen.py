@@ -1,0 +1,216 @@
+"""Silkscreen: labels as filled outlines, the A8 waveform and the isolation line.
+
+usage: python silkscreen.py     (needs fontTools; run after the board is routed)
+The font is Bahnschrift, shipped with Windows; set SILK_FONT to use another one.
+"""
+import os
+import re
+import uuid
+from pathlib import Path
+
+from fontTools.pens.basePen import BasePen
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+
+HERE = Path(__file__).parent
+BOARD = HERE / "scs-interface.kicad_pcb"
+FONT = os.environ.get("SILK_FONT", "C:/Windows/Fonts/bahnschrift.ttf")
+TAG = "51150000"  # first group of every uuid made here, so a second run replaces them
+
+# text, x, y (baseline centre or start), cap height mm, anchor, weight, tracking
+LABELS = [
+    ("SCS INTERFACE", 108.4, 103.4, 1.8, "start", 600, 0.05),
+    ("REV 1.0", 108.4, 105.9, 1.2, "start", 400, 0.18),
+    ("DESIGN BY  STEFANO ROSSI", 108.4, 148.4, 1.2, "start", 400, 0.08),
+    ("SCS BUS", 105.0, 117.4, 1.5, "middle", 600, 0.08),
+    ("27 V", 105.0, 133.8, 1.2, "middle", 400, 0.12),
+    ("BUS", 140.6, 149.0, 1.2, "end", 600, 0.1),
+    ("LOGIC", 145.9, 149.0, 1.2, "start", 600, 0.1),
+    ("USB", 171.0, 148.9, 1.3, "middle", 600, 0.1),
+    ("UART", 149.6, 131.6, 1.2, "middle", 600, 0.1),
+    ("5V", 151.2, 134.6, 1.2, "start", 400, 0.05),
+    ("3V3", 151.2, 137.14, 1.2, "start", 400, 0.05),
+    ("GND", 151.2, 139.68, 1.2, "start", 400, 0.05),
+    ("TXD", 151.2, 142.22, 1.2, "start", 400, 0.05),
+    ("RXD", 151.2, 144.76, 1.2, "start", 400, 0.05),
+    ("RESET", 151.4, 109.4, 1.2, "middle", 400, 0.1),
+    ("BOOT", 151.4, 117.4, 1.2, "middle", 400, 0.1),
+    ("PWR", 159.3, 116.7, 1.2, "middle", 400, 0.08),
+    ("ACT", 159.3, 120.4, 1.2, "middle", 400, 0.08),
+    ("USR", 159.3, 124.0, 1.2, "middle", 400, 0.08),
+    ("USER", 151.4, 125.4, 1.2, "middle", 400, 0.1),
+    ("BUS ON", 113.5, 111.2, 1.2, "middle", 400, 0.08),
+    ("QWIIC", 168.7, 111.0, 1.2, "middle", 600, 0.1),
+    ("3V3 LINK", 161.6, 103.4, 1.2, "middle", 400, 0.05),
+    ("TX EN", 137.0, 145.0, 1.2, "middle", 600, 0.08),
+    ("V+", 130.0, 117.3, 1.2, "middle", 400, 0.05),
+    ("0V", 130.0, 134.1, 1.2, "middle", 400, 0.05),
+    ("SIG", 129.8, 106.1, 1.2, "middle", 400, 0.05),
+    ("REF", 134.6, 106.1, 1.2, "middle", 400, 0.05),
+    ("CMP", 138.6, 108.6, 1.2, "end", 400, 0.05),
+    ("GATE", 132.4, 146.6, 1.2, "end", 400, 0.05),
+    ("GND", 153.5, 149.2, 1.2, "middle", 400, 0.05),
+    ("3V3", 155.4, 132.2, 1.2, "middle", 400, 0.05),
+]
+
+
+class Flatten(BasePen):
+    """Glyph outlines as polygons."""
+
+    def __init__(self, glyphs):
+        super().__init__(glyphs)
+        self.contours, self.points = [], []
+
+    def _moveTo(self, p):
+        self.points = [p]
+
+    def _lineTo(self, p):
+        self.points.append(p)
+
+    def _qCurveToOne(self, c, p):
+        a = self.points[-1]
+        for i in range(1, 7):
+            t = i / 6
+            self.points.append(tuple((1 - t) ** 2 * a[k] + 2 * (1 - t) * t * c[k] + t * t * p[k]
+                                     for k in (0, 1)))
+
+    def _curveToOne(self, c1, c2, p):
+        a = self.points[-1]
+        for i in range(1, 9):
+            t = i / 8
+            self.points.append(tuple((1 - t) ** 3 * a[k] + 3 * (1 - t) ** 2 * t * c1[k]
+                                     + 3 * (1 - t) * t * t * c2[k] + t ** 3 * p[k] for k in (0, 1)))
+
+    def _closePath(self):
+        if len(self.points) > 2:
+            self.contours.append(self.points)
+        self.points = []
+
+    _endPath = _closePath
+
+
+def area(c):
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(c, c[1:] + c[:1])) / 2
+
+
+def contains(ring, p):
+    odd = False
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        if (a[1] > p[1]) != (b[1] > p[1]):
+            if p[0] < a[0] + (p[1] - a[1]) / (b[1] - a[1]) * (b[0] - a[0]):
+                odd = not odd
+    return odd
+
+
+def solid(contours):
+    """KiCad polygons have no holes: join each hole to its outline with a zero width slit."""
+    depth = [sum(contains(o, c[0]) for o in contours if o is not c) for c in contours]
+    shapes = []
+    for i, outer in enumerate(contours):
+        if depth[i] % 2:
+            continue
+        ring = list(outer)
+        for j, hole in enumerate(contours):
+            if depth[j] != depth[i] + 1 or not contains(outer, hole[0]):
+                continue
+            h = list(hole)
+            if (area(h) > 0) == (area(ring) > 0):
+                h.reverse()
+            a, b = min(((a, b) for a in range(len(ring)) for b in range(len(h))),
+                       key=lambda ab: (ring[ab[0]][0] - h[ab[1]][0]) ** 2
+                       + (ring[ab[0]][1] - h[ab[1]][1]) ** 2)
+            ring = ring[:a + 1] + h[b:] + h[:b + 1] + ring[a:]
+        shapes.append(ring)
+    return shapes
+
+
+fonts = {}
+
+
+def font(weight):
+    if weight not in fonts:
+        f = TTFont(FONT)
+        if "fvar" in f:
+            f = instantiateVariableFont(f, {"wght": weight, "wdth": 100})
+        fonts[weight] = f
+    return fonts[weight]
+
+
+def text(label, x, y, cap, anchor, weight, tracking):
+    f = font(weight)
+    glyphs, cmap = f.getGlyphSet(), f.getBestCmap()
+    scale = cap / f["OS/2"].sCapHeight
+    track = tracking * f["OS/2"].sCapHeight
+    advance, placed = 0, []
+    for ch in label:
+        name = cmap[ord(ch)]
+        placed.append((name, advance))
+        advance += glyphs[name].width + track
+    width = (advance - track) * scale
+    x -= {"start": 0, "middle": width / 2, "end": width}[anchor]
+    shapes = []
+    for name, offset in placed:
+        pen = Flatten(glyphs)
+        glyphs[name].draw(pen)
+        shapes += solid([[(x + (offset + px) * scale, y - py * scale) for px, py in c]
+                         for c in pen.contours])
+    return shapes
+
+
+def ident():
+    return TAG + str(uuid.uuid4())[8:]
+
+
+def polygon(points):
+    pts = " ".join(f"(xy {x:.4f} {y:.4f})" for x, y in points)
+    return (f'\t(gr_poly (pts {pts}) (stroke (width 0) (type solid)) (fill yes) '
+            f'(layer "F.SilkS") (uuid "{ident()}"))\n')
+
+
+def line(a, b, width=0.18):
+    return (f'\t(gr_line (start {a[0]:.3f} {a[1]:.3f}) (end {b[0]:.3f} {b[1]:.3f}) '
+            f'(stroke (width {width}) (type solid)) (layer "F.SilkS") (uuid "{ident()}"))\n')
+
+
+def waveform(x, y, bit, height):
+    """The byte that opens every SCS telegram, A8, as it looks on the wire.
+
+    Start bit, eight data bits LSB first, stop bit. A zero is a dip for a third of the bit.
+    """
+    bits = [0] + [(0xA8 >> i) & 1 for i in range(8)] + [1]
+    points = [(x, y)]
+    for i, value in enumerate(bits):
+        a = x + i * bit
+        if value == 0:
+            points += [(a, y), (a, y + height), (a + bit / 3, y + height), (a + bit / 3, y)]
+    points.append((x + len(bits) * bit, y))
+    return [line(a, b) for a, b in zip(points, points[1:]) if a != b]
+
+
+def main():
+    board = BOARD.read_text(encoding="utf-8")
+    # drop what an earlier run added
+    board = re.sub(r'(?ms)^\t\(gr_(?:poly|line)\b(?:(?!^\t\)).)*?\(uuid "' + TAG + r'[^"]*"\)\s*\)\n',
+                   "", board)
+    # references and values stay on the fabrication layers only
+    board, hidden = re.subn(
+        r'(\(property "Reference" "[^"]*"\s*\(at [^)]*\)(?:\s*\(unlocked yes\))?\s*\(layer "F\.SilkS"\))'
+        r'(?!\s*\(hide yes\))', r"\1 (hide yes)", board)
+
+    items = []
+    for label in LABELS:
+        items += [polygon(p) for p in text(*label)]
+    items += waveform(116.4, 105.0, 1.0, 0.9)
+    y = 101.0
+    while y < 147.0:
+        if not 118.5 < y < 130.0:  # leave the isolator clear
+            items.append(line((143.5, y), (143.5, min(y + 1.2, 147.0))))
+        y += 2.2
+
+    end = board.rstrip().rfind(")")
+    BOARD.write_text(board[:end] + "".join(items) + ")\n", encoding="utf-8")
+    print(f"{len(items)} silkscreen items, {hidden} references hidden")
+
+
+if __name__ == "__main__":
+    main()

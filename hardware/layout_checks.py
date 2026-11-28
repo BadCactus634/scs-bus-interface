@@ -1,0 +1,55 @@
+"""What DRC does not check: isolation distance and board against schematic.
+
+usage: cad run layout_checks.py
+"""
+import math
+import sys
+
+from cad import kicad_pcb, kicad_sch
+
+BUS = {"BUS_A", "BUS_B", "PTC_OUT", "AC1", "AC2", "VBUS", "BGND", "SUP_D", "SUP_IN", "3V3B", "LED4_A",
+       "SIG", "REF", "CMP_OUT", "TX_B", "OS", "BUF_OUT", "GATE_J", "GATE", "TX_L", "DRAIN"}
+MINIMUM = 3.0
+
+board = kicad_pcb.read("scs-interface.kicad_pcb")
+sch = kicad_sch.read("scs-interface.kicad_sch")
+
+
+def dense(ring, half=0.0):
+    """Points every 0.1 mm along an outline, each with the copper half width around it."""
+    out = []
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        n = max(1, int(math.dist(a, b) / 0.1))
+        out += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, half) for i in range(n)]
+    return out
+
+
+points = {True: [], False: []}
+for pad in board.pads:
+    if pad.net and not pad.net.startswith("unconnected"):
+        points[pad.net.lstrip("/") in BUS] += dense([tuple(p) for p in pad.polygon])
+for track in board.tracks:
+    side = track.net.lstrip("/") in BUS
+    for a, b in zip(track.points, track.points[1:]):
+        points[side] += dense([tuple(a), tuple(b)], track.width / 2)
+for via in board.vias:
+    points[via.net.lstrip("/") in BUS].append((*via.at, via.diameter / 2))
+for zone in board.zones:
+    if zone.net:
+        for fill in zone.fills:
+            points[zone.net.lstrip("/") in BUS] += dense([tuple(p) for p in fill])
+
+# only points near the barrier can be the closest pair
+left = [p for p in points[True] if p[0] > 138]
+right = [p for p in points[False] if p[0] < 149]
+gap, where = min((math.dist(a[:2], b[:2]) - a[2] - b[2], a[:2]) for a in left for b in right)
+print(f"isolation: {gap:.2f} mm (minimum {MINIMUM}) at {where[0]:.1f}, {where[1]:.1f}")
+
+want = {(p.ref, p.number): p.net for p in sch.pins if not p.ref.startswith("#")}
+have = {(p.part, p.number): p.net for p in board.pads if p.number}
+different = [k for k in sorted(set(want) | set(have)) if (want.get(k) or "") != (have.get(k) or "")
+             and not str(want.get(k) or have.get(k)).startswith("unconnected")]
+for k in different[:20]:
+    print(k, "schematic:", want.get(k), "board:", have.get(k))
+print(f"board against schematic: {len(different)} differences over {len(have)} pads")
+sys.exit(0 if gap >= MINIMUM - 0.01 and not different else 1)

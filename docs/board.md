@@ -1,0 +1,87 @@
+# The board
+
+80 x 50 mm, 2 layers, 1.6 mm FR4, all parts on top, four M3 holes.
+
+![Front](images/board-front.png)
+
+## Block diagram
+
+```
+ bus      PTC + damped      bridge +
+ 2 wires  inductors         TVS
+ ----------------------------+------------------------+
+                             |                        |
+                   3V3 LDO   RX: two dividers,        TX: MOSFET, 100 ohm + 10 uH,
+                   (bus      comparator               pulse limiter, TX EN jumper
+                   side)
+========================= digital isolator (CA-IS3721LS) =========================
+                             RX = GPIO3               TX = GPIO10
+                                        ESP32-C3-MINI-1
+                      USB-C, UART header, Qwiic, buttons, LEDs
+```
+
+## Requirements it was designed to
+
+| | |
+|---|---|
+| Bus voltage | 18 to 28 V, either polarity |
+| Pulse | 34 µs in a 104 µs bit, 3 to 6 V deep |
+| Idle draw from the bus | below 10 mA |
+| Towards the ESP32 | RX idle high, low during a pulse; TX high drives a pulse |
+| Stuck transmitter | releases the bus within 200 µs |
+| Isolation | functional, 3 mm minimum between the two sides (both are SELV) |
+
+## How the front end works
+
+**Input.** A resettable fuse, one 100 µH inductor per wire damped by 1 k, a bridge rectifier and a TVS. The inductors sit in front so that the capacitance of bridge and TVS does not load the high frequencies of video door entry systems. In the model the board still shows a few hundred ohm at 39 MHz at worst, depending on the inductors' parasitics: **check the video with the board connected.**
+
+**Receiver.** Two dividers from the rectified bus into an LM393. One is fast and sees the pulses. The other has a 10 µF capacitor, keeps the average and sits about 1.7 V lower: that is the threshold, and it moves with the bus.
+
+**Transmitter.** The signal is AC coupled (1 nF, 100 k) into a Schmitt buffer, so a pulse can only last so long. The MOSFET pulls the bus through 100 Ω (1 W) and 10 µH. It protects against a stuck output, not against firmware that keeps sending pulses forever.
+
+**Supply.** A linear regulator, not a switching one, to keep noise off the bus.
+
+**Isolator.** The "L" version keeps its outputs low when the other side is off, so the transmitter stays off when the ESP32 is unpowered.
+
+## Connectors and controls
+
+| Name | What |
+|---|---|
+| SCS BUS | pluggable terminal, 3.81 mm, soldered by hand like the UART header. Socket C441182, plug C440858 |
+| USB | power, programming, serial (native USB of the ESP32-C3) |
+| UART | 5V, 3V3, GND, TXD (from the board), RXD (into the board). 3.3 V logic. Power it from one source only |
+| QWIIC | GND, 3V3, SDA (GPIO6), SCL (GPIO7), 4.7 k pull ups. Usable as UART from firmware |
+| 3V3 LINK | solder jumper, open. Close it to feed the Qwiic connector from the board, or the board from Qwiic. Never with USB on both sides |
+| TX EN | solder jumper, open. Close it only after listening works |
+| RESET, BOOT, USER | EN, GPIO9, GPIO1 |
+
+| LED | Meaning |
+|---|---|
+| BUS ON | the bus side has power |
+| PWR | the logic side has 3V3 |
+| ACT | GPIO4, meant for bus activity |
+| USR | GPIO5, yours |
+
+## GPIO map
+
+| GPIO | Use |
+|---|---|
+| 1 | USER button (to ground, use the internal pull up) |
+| 3 | SCS receive |
+| 4 | ACT LED |
+| 5 | USR LED |
+| 6, 7 | Qwiic SDA, SCL |
+| 9 | BOOT |
+| 10 | SCS transmit |
+| 18, 19 | USB |
+| 20, 21 | UART header RXD, TXD |
+
+## Test points
+
+`V+` rectified bus, `0V` bus side ground, `SIG` and `REF` comparator inputs, `CMP` comparator output, `GATE` MOSFET gate, `3V3` and `GND` on the logic side. Do not clip an earthed oscilloscope ground to both sides at once: you would remove the isolation.
+
+## Simulation
+
+`sim/check.py` runs the front end in ngspice and checks 23 conditions: every pulse detected with the bus at 20, 27 and 28 V, pulses of 3 and 6 V and the comparator offset at both extremes; swapped terminals; no false pulse with 1 Vpp of 1 and 5 MHz; a 35 µs transmit pulse and 8 bits in a row at both extremes of buffer and MOSFET thresholds; release of a stuck transmitter (79 to 143 µs). All pass.
+
+The simulation uses simplified models, in particular for the bus and its power supply. It does not replace measurements.

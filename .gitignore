@@ -1,0 +1,8 @@
+__pycache__/
+*.lck
+~*
+*.kicad_prl
+hardware/tmp/
+hardware/lib/stock/
+production/raw/
+production/gerbers/

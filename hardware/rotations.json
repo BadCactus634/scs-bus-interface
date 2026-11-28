@@ -1,0 +1,8 @@
+{
+  "comment": "per LCSC code: [degrees to add to the KiCad rotation, x shift, y shift of JLCPCB's origin in mm, footprint frame]. Found by comparing JLCPCB's footprint with ours pad by pad (fab.py does it for codes not listed).",
+  "C2488": [0, 0, 0], "C353366": [0, 0, 0], "C2128": [0, 0, 0], "C3040452": [0, 0, 0],
+  "C8678": [0, 0, 0], "C12624": [0, 0, 0], "C2287": [0, 0, 0], "C2288": [0, 0, 0],
+  "C441182": [0, 0, 0], "C165948": [0, 0, -1.575], "C492404": [270, 0, 5.08], "C160404": [0, 0, -0.06],
+  "C2938374": [180, 0, 0], "C87842": [180, 0, 0], "C7955": [270, 0, 0], "C19829662": [270, 0, 0],
+  "C5121216": [270, 0, 0], "C7519": [270, 0, 0], "C6186": [180, 0, 0], "C2838502": [0, 0, 0]
+}

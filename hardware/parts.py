@@ -1,0 +1,187 @@
+"""Every part of the board: symbol, footprint, value, LCSC code and nets.
+
+The schematic is drawn from this table by schematic.py.
+"""
+
+R0603 = "Resistor_SMD:R_0603_1608Metric"
+C0603 = "Capacitor_SMD:C_0603_1608Metric"
+C0805 = "Capacitor_SMD:C_0805_2012Metric"
+C1206 = "Capacitor_SMD:C_1206_3216Metric"
+SOD323 = "Diode_SMD:D_SOD-323"
+TP_FP = "TestPoint:TestPoint_Pad_D1.5mm"
+
+RES = {"100k": "C25803", "5.1k": "C23186", "4.75k": "C25972", "1M": "C22935",
+       "4.7k": "C23162", "1k": "C21190", "10k": "C25804", "100": "C22775"}
+CAP = {"220pF": ("C1603", C0603), "1nF": ("C1588", C0603),
+       "100nF": ("C14663", C0603), "1uF": ("C15849", C0603),
+       "10uF": ("C15850", C0805), "10uF/50V": ("C13585", C1206)}
+
+# block -> list of (ref, symbol, footprint, value, lcsc, {pin: net or None})
+BLOCKS = {}
+
+
+def part(block, ref, symbol, footprint, value, lcsc, pins):
+    BLOCKS.setdefault(block, []).append((ref, symbol, footprint, value, lcsc, pins))
+
+
+def r(block, ref, value, a, b):
+    part(block, ref, "Device:R", R0603, value, RES[value], {"1": a, "2": b})
+
+
+def c(block, ref, value, a, b):
+    lcsc, footprint = CAP[value]
+    part(block, ref, "Device:C", footprint, value, lcsc, {"1": a, "2": b})
+
+
+def tp(block, ref, net):
+    part(block, ref, "Connector:TestPoint", TP_FP, net, "", {"1": net})
+
+
+B = "1 Bus input"
+part(B, "J1", "lcsc:KF2EDGR-3.81-2P", "lcsc:CONN-TH_2P-P3.81_KF2EDGR-3.81-2P",
+     "SCS BUS", "C441182", {"1": "BUS_A", "2": "BUS_B"})
+part(B, "F1", "Device:Polyfuse", "Fuse:Fuse_1206_3216Metric", "250mA/33V", "C2977524",
+     {"1": "BUS_A", "2": "PTC_OUT"})
+for ref, a, b in (("L1", "PTC_OUT", "AC1"), ("L2", "BUS_B", "AC2")):
+    part(B, ref, "Device:L", "Inductor_SMD:L_Sunlord_SWPA4030S", "100uH", "C83471",
+         {"1": a, "2": b})
+r(B, "R1", "1k", "PTC_OUT", "AC1")
+r(B, "R2", "1k", "BUS_B", "AC2")
+part(B, "D1", "lcsc:MB10S_C2488", "lcsc:MBS_L4.7-W3.8-P2.40-LS7.0-TL", "MB10S", "C2488",
+     {"1": "VBUS", "2": "BGND", "3": "AC1", "4": "AC2"})
+part(B, "D2", "Device:D_Zener", "Diode_SMD:D_SMB", "SMBJ33A", "C353366",
+     {"1": "VBUS", "2": "BGND"})
+tp(B, "TP1", "VBUS")
+tp(B, "TP2", "BGND")
+
+S = "2 Bus side supply"
+part(S, "D3", "Device:D", SOD323, "1N4148WS", "C2128", {"2": "VBUS", "1": "SUP_D"})
+r(S, "R3", "1k", "SUP_D", "SUP_IN")
+c(S, "C1", "10uF/50V", "SUP_IN", "BGND")
+part(S, "U1", "Regulator_Linear:XC6206PxxxMR", "Package_TO_SOT_SMD:SOT-23",
+     "ME6203A33M3G", "C87842", {"1": "BGND", "2": "3V3B", "3": "SUP_IN"})
+c(S, "C2", "10uF", "3V3B", "BGND")
+
+X = "3 Receiver"
+r(X, "R4", "100k", "VBUS", "SIG")
+r(X, "R5", "5.1k", "SIG", "BGND")
+c(X, "C3", "220pF", "SIG", "BGND")
+r(X, "R6", "100k", "VBUS", "REF")
+r(X, "R7", "4.75k", "REF", "BGND")
+c(X, "C4", "10uF", "REF", "BGND")
+r(X, "R8", "1M", "CMP_OUT", "SIG")
+part(X, "U2", "Comparator:LM393", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "LM393DR2G",
+     "C7955", {"1": "CMP_OUT", "2": "REF", "3": "SIG", "4": "BGND",
+               "5": "BGND", "6": "3V3B", "7": None, "8": "3V3B"})
+r(X, "R9", "4.7k", "3V3B", "CMP_OUT")
+c(X, "C5", "100nF", "3V3B", "BGND")
+tp(X, "TP3", "SIG")
+tp(X, "TP4", "REF")
+tp(X, "TP5", "CMP_OUT")
+
+T = "4 Transmitter"
+c(T, "C6", "1nF", "TX_B", "OS")
+r(T, "R10", "100k", "OS", "BGND")
+part(T, "D4", "Device:D_Schottky", SOD323, "BAT54WS", "C3040452", {"1": "OS", "2": "BGND"})
+part(T, "D5", "Device:D_Schottky", SOD323, "BAT54WS", "C3040452", {"2": "OS", "1": "3V3B"})
+part(T, "U3", "74xGxx:74LVC1G17", "Package_TO_SOT_SMD:SOT-23-5", "SN74LVC1G17",
+     "C19829662", {"1": None, "2": "OS", "3": "BGND", "4": "BUF_OUT", "5": "3V3B"})
+c(T, "C7", "100nF", "3V3B", "BGND")
+part(T, "JP1", "Jumper:SolderJumper_2_Open",
+     "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm", "TX ENABLE", "",
+     {"1": "BUF_OUT", "2": "GATE_J"})
+r(T, "R11", "100", "GATE_J", "GATE")
+r(T, "R12", "100k", "GATE", "BGND")
+part(T, "Q1", "Transistor_FET:AO3400A", "Package_TO_SOT_SMD:SOT-23", "SI2310", "C2938374",
+     {"1": "GATE", "2": "BGND", "3": "DRAIN"})
+part(T, "R13", "Device:R", "Resistor_SMD:R_2512_6332Metric", "100 1W", "C35218",
+     {"1": "VBUS", "2": "TX_L"})
+part(T, "L3", "Device:L", "Inductor_SMD:L_Sunlord_SWPA4030S", "10uH", "C38117",
+     {"1": "TX_L", "2": "DRAIN"})
+part(T, "D6", "Device:D", SOD323, "1N4148WS", "C2128", {"2": "DRAIN", "1": "VBUS"})
+tp(T, "TP6", "GATE")
+
+I = "5 Isolation"
+part(I, "U4", "scs:CA-IS3721LS", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "CA-IS3721LS",
+     "C5121216", {"1": "+3V3", "2": "TX_SCS", "3": "RX_SCS", "4": "GND",
+                  "5": "BGND", "6": "CMP_OUT", "7": "TX_B", "8": "3V3B"})
+c(I, "C8", "100nF", "+3V3", "GND")
+c(I, "C9", "100nF", "3V3B", "BGND")
+r(I, "R14", "10k", "TX_SCS", "GND")
+
+U = "6 USB and power"
+part(U, "J2", "Connector:USB_C_Receptacle_USB2.0_16P",
+     "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", "USB-C", "C165948",
+     {"A1": "GND", "A12": "GND", "B1": "GND", "B12": "GND", "SH": "GND",
+      "A4": "USB_5V", "A9": "USB_5V", "B4": "USB_5V", "B9": "USB_5V",
+      "A5": "CC1", "B5": "CC2", "A6": "UDP_J", "B6": "UDP_J",
+      "A7": "UDM_J", "B7": "UDM_J", "A8": None, "B8": None})
+r(U, "R15", "5.1k", "CC1", "GND")
+r(U, "R16", "5.1k", "CC2", "GND")
+part(U, "U5", "Power_Protection:USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6",
+     "USBLC6-2SC6", "C7519",
+     {"1": "UDM_J", "2": "GND", "3": "UDP_J", "4": "UDP", "5": "USB_5V", "6": "UDM"})
+part(U, "D7", "Device:D_Schottky", "Diode_SMD:D_SMA", "SS34", "C8678",
+     {"2": "USB_5V", "1": "+5V"})
+c(U, "C15", "100nF", "USB_5V", "GND")
+c(U, "C10", "10uF", "+5V", "GND")
+part(U, "U6", "Regulator_Linear:AMS1117-3.3", "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+     "AMS1117-3.3", "C6186", {"1": "GND", "2": "+3V3", "3": "+5V"})
+c(U, "C11", "10uF", "+3V3", "GND")
+
+M = "7 ESP32-C3"
+module = {str(n): "GND" for n in [1, 2, 11, 14] + list(range(36, 54))}
+module.update({str(n): None for n in (4, 7, 9, 10, 15, 17, 24, 25, 28, 29, 32, 33, 34, 35)})
+module.update({"3": "+3V3", "8": "EN", "5": "IO2", "6": "RX_SCS", "16": "TX_SCS",
+               "18": "LED_ACT", "12": None, "13": "USER_BTN", "19": "LED_USER", "20": "SDA",
+               "21": "SCL", "22": "IO8", "23": "BOOT", "26": "UDM", "27": "UDP",
+               "30": "PI_TO_ESP", "31": "ESP_TO_PI"})
+part(M, "U7", "lcsc:ESP32-C3-MINI-1-N4", "lcsc:WIFIM-SMD_ESP32-C3-MINI-1",
+     "ESP32-C3-MINI-1-N4", "C2838502", module)
+c(M, "C12", "10uF", "+3V3", "GND")
+c(M, "C13", "100nF", "+3V3", "GND")
+r(M, "R17", "10k", "+3V3", "EN")
+c(M, "C14", "1uF", "EN", "GND")
+r(M, "R18", "10k", "+3V3", "BOOT")
+r(M, "R19", "10k", "+3V3", "IO8")
+r(M, "R20", "10k", "+3V3", "IO2")
+for ref, net, label in (("SW1", "EN", "RESET"), ("SW2", "BOOT", "BOOT")):
+    part(M, ref, "Switch:SW_Push", "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
+         label, "C318884", {"1": net, "2": "GND"})
+
+H = "8 LEDs, header, test points, holes"
+r(H, "R21", "1k", "+3V3", "LED1_A")
+part(H, "D8", "Device:LED", "LED_SMD:LED_0603_1608Metric", "GREEN POWER", "C12624",
+     {"2": "LED1_A", "1": "GND"})
+r(H, "R22", "1k", "LED_ACT", "LED2_A")
+part(H, "D9", "Device:LED", "LED_SMD:LED_0603_1608Metric", "YELLOW ACT", "C2287",
+     {"2": "LED2_A", "1": "GND"})
+r(H, "R25", "1k", "LED_USER", "LED3_A")
+part(H, "D11", "Device:LED", "LED_SMD:LED_0603_1608Metric", "BLUE USER", "C2288",
+     {"2": "LED3_A", "1": "GND"})
+r(H, "R26", "1k", "3V3B", "LED4_A")
+part(H, "D10", "Device:LED", "LED_SMD:LED_0603_1608Metric", "GREEN BUS ON", "C12624",
+     {"2": "LED4_A", "1": "BGND"})
+part(H, "SW3", "Switch:SW_Push", "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
+     "USER", "C318884", {"1": "USER_BTN", "2": "GND"})
+part(H, "J3", "Connector_Generic:Conn_01x05",
+     "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical", "Raspberry Pi UART",
+     "C492404", {"1": "+5V", "2": "+3V3", "3": "GND", "4": "ESP_TO_PI", "5": "PI_TO_ESP"})
+tp(H, "TP7", "GND")
+tp(H, "TP8", "+3V3")
+for n in range(1, 5):
+    part(H, f"H{n}", "Mechanical:MountingHole", "MountingHole:MountingHole_3.2mm_M3",
+         "M3", "", {})
+
+E = "9 Expansion (I2C or UART)"
+part(E, "J4", "Connector_Generic:Conn_01x04",
+     "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal", "QWIIC", "C160404",
+     {"1": "GND", "2": "QW_3V3", "3": "SDA", "4": "SCL"})
+part(E, "JP2", "Jumper:SolderJumper_2_Open",
+     "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm", "3V3 LINK", "",
+     {"1": "+3V3", "2": "QW_3V3"})
+r(E, "R23", "4.7k", "+3V3", "SDA")
+r(E, "R24", "4.7k", "+3V3", "SCL")
+
+# nets whose only driver is a connector or a passive: ERC needs a power flag
+FLAGS = ["BGND", "VBUS", "SUP_IN", "GND", "USB_5V", "+5V"]

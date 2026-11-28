@@ -1,0 +1,13 @@
+#!/bin/sh
+# Rebuild the board from the schematic: placement, routing, pours, checks.
+set -e
+cd "$(dirname "$0")"
+rm -f scs-interface.kicad_pcb
+for step in board_import board_place board_keepout board_route board_zones board_stitch board_islands board_last; do
+    echo "== $step"
+    cad run $step.py | grep -E "NOT|FAIL|warnings:|vias|OK:|no room" || true
+done
+python silkscreen.py
+rm -rf __pycache__
+cad kicad_pcb drc scs-interface.kicad_pcb | grep -v silk_
+cad run layout_checks.py
