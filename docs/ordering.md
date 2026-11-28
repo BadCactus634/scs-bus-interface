@@ -15,7 +15,7 @@
 
 ## Cost
 
-Estimate, not a quote (late 2026): components about 5.5 USD per board; 21 extended parts with a loading fee each; the ESP32 module will probably require Standard assembly. For 5 assembled boards expect roughly 140 to 210 USD before shipping and VAT. JLCPCB lets you assemble only 2 of the 5 boards.
+Estimate, not a quote (late 2026): components about 5.5 USD per board; 19 extended parts with a loading fee each; the ESP32 module will probably require Standard assembly. For 5 assembled boards expect roughly 130 to 190 USD before shipping and VAT. JLCPCB lets you assemble only 2 of the 5 boards.
 
 ## Bring up
 
