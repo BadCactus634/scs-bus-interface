@@ -40,7 +40,7 @@ The receiver was adjusted to these numbers (R5, revision 1.3). Devices on this b
 | 7 | Noise at idle | AC, 100 mV/div, no bandwidth limit | peak to peak |
 | 8 | Signal during a video call | AC, 500 mV/div, 100 ns/div, FFT | video door entry only, the main open question |
 | 9 | Signal during an audio call | same | |
-| 10 | Bus under load | a 1.5 kΩ 1 W resistor across the bus (about 18 mA) for a few minutes | idle voltage drop; picture still fine? This is about what the on board converter draws |
+| 10 | Bus under load | a 1 kΩ 2 W resistor across the bus (27 mA, 0.7 W, it gets warm) for a few minutes | idle voltage drop; picture and audio still fine? This is about the average draw of the board. Check first that the power supply has that much to spare |
 
 ## What the numbers mean for the board
 

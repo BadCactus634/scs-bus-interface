@@ -6,3 +6,7 @@ hardware/tmp/
 hardware/lib/stock/
 production/raw/
 production/gerbers/
+# logs and name maps of a real installation
+*.log
+*names*.json
+my-house.json

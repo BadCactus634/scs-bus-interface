@@ -22,7 +22,7 @@ have named, and prints your own label next to every matching frame from then on.
 
 On exit (Ctrl+C, or when --seconds runs out) it prints a summary: every WHO/WHERE seen, how many
 times, and whether it repeats at a steady interval (a gateway's own keep alive, a sensor polled on
-a timer) or not (something that was actually operated). That is the quickest way to tell "the
+a timer) or not (probably something that was actually operated). That is a quick way to tell "the
 installation talking to itself" apart from "someone pressed something".
 
 Run it only on an installation you own or have permission to look at.
@@ -37,36 +37,181 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-# ---- OpenWebNet frame decoding (WHO/WHERE/WHAT), public parts of the protocol ------------------
-# A normal frame is *WHO*WHAT*WHERE## ; a dimension request/reply is *#WHO*WHERE*DIMENSION*val...##
-# WHO says the domain (lighting, heating, ...), WHERE the object, WHAT the state or command.
+# ---- OpenWebNet frame decoding, from the public BTicino/Legrand "WHO" documents --------------------
+# *WHO*WHAT*WHERE##                 command or event
+# *#WHO*WHERE##                     status request
+# *#WHO*WHERE*DIMENSION*val...##    value of a dimension (a request when there are no values)
+# *#WHO*WHERE*#DIMENSION*val...##   writing of a dimension
 WHO = {
-    "0": "scenario", "1": "lighting", "2": "automation (shutters)", "4": "heating",
-    "5": "alarm", "6": "video door entry (video)", "7": "video door entry (audio/calls)",
-    "9": "auxiliary", "13": "gateway management", "14": "light/shutter actuators",
-    "15": "CEN basic", "16": "sound diffusion (multichannel)", "17": "sound diffusion",
-    "18": "energy management", "22": "thermoregulation diagnostics", "24": "lighting management",
-    "25": "CEN plus / scenario scheduler", "1000": "automation diagnostics",
+    "0": "scenario", "1": "lighting", "2": "shutters", "4": "heating", "5": "alarm",
+    "6": "video door entry (video)", "7": "video door entry (calls)", "9": "auxiliary",
+    "13": "gateway", "14": "actuator lock", "15": "push button (CEN)", "16": "sound",
+    "17": "scene", "18": "energy", "22": "sound diffusion", "24": "lighting management",
+    "25": "push button or contact (CEN+)",
 }
-LIGHT_WHAT = {"0": "off", "1": "on", "2": "20%", "3": "30%", "4": "40%", "5": "50%",
-              "6": "60%", "7": "70%", "8": "80%", "9": "90%", "10": "100%",
-              "11": "on, 1 min", "12": "on, 2 min", "13": "on, 3 min", "18": "blinking"}
-SHUTTER_WHAT = {"0": "stop", "1": "up", "2": "down"}
-WHAT_BY_WHO = {"1": LIGHT_WHAT, "2": SHUTTER_WHAT}
+
+_LIGHT = {"0": "turn off", "1": "turn on", "11": "on for 1 min", "12": "on for 2 min",
+          "13": "on for 3 min", "14": "on for 4 min", "15": "on for 5 min",
+          "16": "on for 15 min", "17": "on for 30 s", "18": "on for 0.5 s",
+          "30": "dim up one step", "31": "dim down one step"}
+_LIGHT.update({str(n): f"dim to {n * 10}%" for n in range(2, 11)})
+_LIGHT.update({str(20 + n): f"blink every {(n + 1) / 2:g} s" for n in range(10)})
+
+WHAT = {
+    "1": _LIGHT,
+    "2": {"0": "stop", "1": "up", "2": "down", "10": "stop", "11": "up", "12": "down"},
+    "5": {"0": "maintenance", "1": "activation", "2": "deactivation", "3": "delay end",
+          "4": "battery fault", "5": "battery ok", "6": "no mains", "7": "mains present",
+          "8": "armed", "9": "disarmed", "10": "battery flat", "11": "zone active",
+          "12": "technical alarm", "13": "technical alarm reset", "14": "device not answering",
+          "15": "intrusion alarm", "16": "tamper or 24 h alarm", "17": "panic alarm",
+          "18": "zone not active", "26": "programming started", "27": "programming ended",
+          "31": "silent alarm"},
+    "14": {"0": "lock", "1": "unlock"},
+}
+
+DIMENSION = {
+    "1": {"1": "dim level", "2": "timer (h m s)", "3": "which light is on", "4": "status",
+          "8": "hours of use", "9": "maximum hours"},
+    "2": {"10": "shutter status (state level priority info)", "11": "go to level"},
+    "4": {"0": "measured temperature", "11": "fan speed", "12": "probe status",
+          "13": "local offset", "14": "set point", "19": "valve status", "20": "actuator status"},
+    "13": {"0": "clock time", "1": "date", "10": "IP address", "11": "netmask",
+           "12": "MAC address", "15": "device type", "16": "firmware version", "19": "uptime",
+           "22": "date and time", "23": "kernel version", "24": "distribution version"},
+    "18": {"51": "total energy (Wh)", "53": "energy this month (Wh)",
+           "54": "energy today (Wh)", "113": "active power (W)"},
+}
+
+ACTUATOR = {"0": "off", "1": "on", "2": "opened", "3": "closed", "4": "stop",
+            "5": "off (fan coil)", "6": "fan speed 1", "7": "fan speed 2", "8": "fan speed 3"}
+DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+
+
+def domain(who):
+    if who in WHO:
+        return WHO[who]
+    if who.isdigit() and int(who) >= 1000:
+        return f"diagnostics (WHO {who})"
+    return f"WHO {who}"
+
+
+def point(who, where):
+    """The WHERE field in words."""
+    if not where:
+        return ""
+    where, _, bus = where.partition("#4#")
+    local = f" on local bus {bus}" if bus else ""
+    text = f"address {where}"
+    if who in ("1", "2", "14"):
+        if where == "0":
+            text = "everything"
+        elif where.startswith("#"):
+            text = f"group {where[1:]}"
+        elif where in ("00", "100") or (len(where) == 1 and where.isdigit()):
+            text = f"whole area {10 if where == '100' else int(where)}"
+        elif len(where) == 2 and where.isdigit():
+            text = f"area {where[0]} point {where[1]} ({where})"
+        elif len(where) == 4 and where.isdigit():
+            text = f"area {int(where[:2])} point {int(where[2:])} ({where})"
+    elif who == "4":
+        zone, _, actuator = where.partition("#")
+        if not zone:
+            text = f"zone {actuator} via central unit"
+        else:
+            text = f"zone {zone}" + (f" actuator {actuator}" if actuator else "")
+    return text + local
+
+
+def what_text(who, what):
+    base, *params = what.split("#")
+    if base == "1000" and params:                       # command translation
+        return what_text(who, "#".join(params)) + " (translated command)"
+    if who in ("0", "17"):
+        return f"scenario {what}"
+    if who == "15":
+        press = {"": "pressed", "1": "released after a short press",
+                 "2": "released after a long press", "3": "held down"}
+        kind = params[0] if params else ""
+        return f"button {base} {press.get(kind, kind)}"
+    if who == "25":
+        if base in ("31", "32"):
+            return "contact or sensor " + ("ON" if base == "31" else "OFF")
+        press = {"21": "short press", "22": "long press started", "23": "held down",
+                 "24": "released after a long press"}
+        if base in press:
+            return f"button {params[0] if params else '?'} {press[base]}"
+    text = WHAT.get(who, {}).get(base, f"command {base} (unknown)")
+    return text + (f" (parameters {' '.join(params)})" if params else "")
+
+
+def values_text(who, dim, values):
+    try:
+        if who == "13" and dim == "0":
+            return f"{values[0]}:{values[1]}:{values[2]}"
+        if who == "13" and dim == "1":
+            return f"{DAYS[int(values[0])]} {values[1]}/{values[2]}/{values[3]}"
+        if who == "4" and dim in ("0", "14"):
+            return " ".join([f"{int(values[0]) / 10:.1f} C"] + values[1:])
+        if who == "4" and dim == "20":
+            return ACTUATOR.get(values[0], values[0])
+        if who == "1" and dim == "1":
+            return " ".join([f"{int(values[0]) - 100}%"] + values[1:])
+    except (ValueError, IndexError):
+        pass
+    return " ".join(values)
+
+
+def parse(frame):
+    """(kind, who, where, rest) or None. kind is command, status or dimension."""
+    if not (frame.startswith("*") and frame.endswith("##")):
+        return None
+    body = frame[1:-2]
+    if body.startswith("#"):
+        fields = body[1:].split("*")
+        if not fields[0].isdigit():
+            return None
+        where = fields[1] if len(fields) > 1 else ""
+        return ("dimension" if len(fields) > 2 else "status"), fields[0], where, fields[2:]
+    fields = body.split("*")
+    if len(fields) < 3 or not fields[0].isdigit():
+        return None
+    return "command", fields[0], "*".join(fields[2:]).strip("*"), [fields[1]]
+
+
+def title(who, where):
+    at = point(who, where)
+    return domain(who) + (f", {at}" if at else "")
 
 
 def decode(frame: str) -> str:
-    """A short, human readable description of a frame, or '' if it is not a plain WHO*WHAT*WHERE one."""
-    body = frame.strip("*#")
-    if not body.endswith("##") and "##" not in frame:
-        return ""
-    parts = frame.strip("*").rstrip("#").split("*")
-    if frame.startswith("*#") or len(parts) < 3 or not all(p.lstrip("-").isdigit() or p == "" for p in parts):
-        return ""
-    who, what, where = parts[0], parts[1], "*".join(parts[2:])
-    domain = WHO.get(who, f"WHO {who}")
-    meaning = WHAT_BY_WHO.get(who, {}).get(what, f"WHAT {what}")
-    return f"{domain}: {meaning} at {where or '(general)'}"
+    """A short, human readable description of any frame."""
+    if frame == "*#*1##":
+        return "acknowledged (ACK)"
+    if frame == "*#*0##":
+        return "refused (NACK)"
+    parsed = parse(frame)
+    if not parsed:
+        return "not recognised"
+    kind, who, where, rest = parsed
+    head = title(who, where)
+    if kind == "command":
+        return f"{head}: {what_text(who, rest[0])}"
+    if kind == "status":
+        return f"{head}: status request"
+    dim, values = rest[0], rest[1:]
+    verb = "sets " if dim.startswith("#") else ""
+    dim = dim.lstrip("#")
+    name = DIMENSION.get(who, {}).get(dim, f"value {dim} (unknown)")
+    if not values:
+        return f"{head}: asks for {name}"
+    return f"{head}: {verb}{name} = {values_text(who, dim, values)}"
+
+
+def split_frames(buffer):
+    """The complete frames in the buffer, and what is left of the last one (TCP may cut it)."""
+    *frames, rest = buffer.split("##")
+    return [f.strip() + "##" for f in frames if f.strip()], rest
 
 
 # ---- OPEN authentication (the algorithm published in the OpenWebNet documentation) -------------
@@ -141,23 +286,36 @@ def save_names(path, names):
         Path(path).write_text(json.dumps(names, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def bursts(times, window=5.0):
+    """Frames a few seconds apart are one event: the gateway sends its reports in groups."""
+    starts = []
+    last = None
+    for t in times:
+        if last is None or t - last > window:
+            starts.append(t)
+        last = t
+    return starts
+
+
 def print_summary(seen, names):
     """seen: key -> list of timestamps. Tells a periodic key (steady gaps) from an operated one."""
     if not seen:
         print("\nNothing was logged.")
         return
-    print(f"\n{'key':<22} {'label':<16} {'count':>6}  pattern")
+    print(f"\n{'what':<48} {'label':<16} {'count':>6}  pattern")
     for key, times in sorted(seen.items(), key=lambda kv: -len(kv[1])):
         label = names.get(key, "")
-        if len(times) < 3:
+        events = bursts(times)
+        if len(events) < 3:
             pattern = "seen once" if len(times) == 1 else "too few to tell"
         else:
-            gaps = [b - a for a, b in zip(times, times[1:])]
+            gaps = [b - a for a, b in zip(events, events[1:])]
             med = statistics.median(gaps)
             spread = statistics.pstdev(gaps) if len(gaps) > 1 else 0
             pattern = (f"periodic, about every {med:.0f} s" if med > 1 and spread < med * 0.25
-                       else "irregular (likely operated by hand)")
-        print(f"{key:<22} {label:<16} {len(times):>6}  {pattern}")
+                       else "irregular")
+        who, _, where = key.partition(" ")
+        print(f"{title(who, where):<48} {label:<16} {len(times):>6}  {pattern}")
 
 
 def main():
@@ -202,31 +360,30 @@ def main():
     print(f"Listening. Writing to {out.resolve()}. Ctrl+C to stop.")
     start = time.time()
     seen = defaultdict(list)
+    buffer = ""
     with out.open("a", encoding="utf-8") as f:
         try:
             while args.seconds == 0 or time.time() - start < args.seconds:
                 chunk = read(sock, 5)
                 if chunk is None:
                     break
-                for frame in chunk.replace("##", "##\n").splitlines():
-                    frame = frame.strip()
-                    if not frame:
-                        continue
-                    now = time.time()
+                frames, buffer = split_frames(buffer + chunk)
+                for frame in frames:
                     meaning = decode(frame)
-                    if meaning:
-                        parts = frame.strip("*").rstrip("#").split("*")
-                        key = f"{parts[0]} {'*'.join(parts[2:])}"
-                        seen[key].append(now)
-                        if key in names:
-                            meaning += f"  [{names[key]}]"
-                        elif args.ask and args.learn:
-                            label = input(f"New device, {meaning}. Name it (blank to skip): ").strip()
+                    parsed = parse(frame)
+                    if parsed:
+                        kind, who, where, _ = parsed
+                        key = f"{who} {where}"
+                        seen[key].append(time.time())
+                        # ask only about things that get operated, not about diagnostics
+                        if args.ask and args.learn and key not in names and kind == "command":
+                            label = input(f"New: {meaning}. Name it (blank to skip): ").strip()
                             if label:
                                 names[key] = label
                                 save_names(args.learn, names)
-                                meaning += f"  [{label}]"
-                    line = f"{time.strftime('%Y-%m-%d %H:%M:%S')}  {frame}" + (f"   -- {meaning}" if meaning else "")
+                        if key in names:
+                            meaning += f"  [{names[key]}]"
+                    line = f"{time.strftime('%Y-%m-%d %H:%M:%S')}  {frame:<28}  {meaning}"
                     print(line)
                     f.write(line + "\n")
                     f.flush()

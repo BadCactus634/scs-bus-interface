@@ -73,8 +73,10 @@ expected, not a sign that someone else is operating the installation.
 
 1. Opens a monitor session and logs in with the OPEN scheme, once; it stops rather than retry if
    the gateway refuses.
-2. Decodes the common frames (lighting, shutters) into plain words and writes everything, decoded
-   and raw, to a log file.
+2. Writes every frame to a log file, raw and in plain words: what kind of device, which address,
+   which command or value (lighting, shutters, heating, alarm, buttons, energy, gateway clock).
+   What it cannot name is printed as `unknown`, with the numbers. Frames of `WHO 1022` are in that
+   group: they are not in the public documents.
 3. Can build a small local map from `WHO`/`WHERE` to names you choose, with `--learn names.json
    --ask`: the first time it sees a new address it asks you what it is, and remembers your answer
    for next time. That file is yours, lives only on your computer, and is never part of this
