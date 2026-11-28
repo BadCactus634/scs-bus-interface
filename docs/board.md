@@ -1,6 +1,6 @@
 # The board
 
-80 x 50 mm, 2 layers, 1.6 mm FR4, all parts on top, four M3 holes.
+80 x 62 mm, 2 layers, 1.6 mm FR4, all parts on top, four M3 holes. A snap-fit case is in [case](case.md).
 
 ![Front](images/board-front.png)
 
@@ -12,7 +12,7 @@
  ----------------------------+------------------------+
                              |                        |
                    3V3 LDO   RX: two dividers,        TX: MOSFET, 100 ohm + 10 uH,
-                   (bus      comparator               pulse limiter, TX EN jumper
+                   (bus      comparator               pulse limiter
                    side)
 ========================= digital isolator (CA-IS3721LS) =========================
                              RX = GPIO3               TX = GPIO10
@@ -39,7 +39,7 @@
 
 **Transmitter.** The signal is AC coupled (1 nF, 100 k) into a Schmitt buffer, so a pulse can only last so long. The MOSFET pulls the bus through 100 Ω (1 W) and 10 µH. It protects against a stuck output, not against firmware that keeps sending pulses forever.
 
-**Supply.** A linear regulator, not a switching one, to keep noise off the bus.
+**Supply.** The bus side runs from the bus through a linear regulator. The logic side gets 5 V from USB or from an isolated 6 W converter that is always fed by the bus (10 mH, 100 Ω and 100 µF keep its switching noise off the bus); the two 5 V sources are joined with diodes, so either one is enough. Bus power is always on: a bus is wired to the board anyway. Average draw is about 25 to 35 mA, up to 140 mA for a few milliseconds when WiFi starts. **Check the video with the board connected.**
 
 **Isolator.** The "L" version keeps its outputs low when the other side is off, so the transmitter stays off when the ESP32 is unpowered.
 
@@ -48,19 +48,17 @@
 | Name | What |
 |---|---|
 | SCS BUS | pluggable terminal, 3.81 mm, soldered by hand like the UART header. Socket C441182, plug C440858 |
-| USB | power, programming, serial (native USB of the ESP32-C3) |
-| UART | 5V, 3V3, GND, TXD (from the board), RXD (into the board). 3.3 V logic. Power it from one source only |
-| QWIIC | GND, 3V3, SDA (GPIO6), SCL (GPIO7), 4.7 k pull ups. Usable as UART from firmware |
-| 3V3 LINK | solder jumper, open. Close it to feed the Qwiic connector from the board, or the board from Qwiic. Never with USB on both sides |
-| TX EN | solder jumper, open. Close it only after listening works |
+| USB | power, programming and serial, all through the ESP32-C3's native USB (hold BOOT, press RESET, flash). No header is needed to program it |
+| UART | 5V, 3V3, GND, TXD (from the board), RXD (into the board). 3.3 V logic. The 5V pin is for feeding the Pi: do not feed the board from it |
+| QWIIC | GND, 3V3 (from the board), SDA (GPIO6), SCL (GPIO7), 4.7 k pull ups. Usable as UART from firmware |
 | RESET, BOOT, USER | EN, GPIO9, GPIO1 |
 
 | LED | Meaning |
 |---|---|
-| BUS ON | the bus side has power |
-| PWR | the logic side has 3V3 |
-| ACT | GPIO4, meant for bus activity |
-| USR | GPIO5, yours |
+| BUS ON | the bus is connected and the bus side is powered |
+| PWR | the logic side has 3V3, from USB or from the bus |
+| ACT | GPIO4, for the firmware to show bus activity |
+| USR | GPIO5, free |
 
 ## GPIO map
 

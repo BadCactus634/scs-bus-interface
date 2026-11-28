@@ -25,8 +25,8 @@ with kicad_pcb.edit(B) as b:
     if not [z for z in b.get_zones() if z.type == ZoneType.ZT_COPPER]:
         nets = {n.name.lstrip("/"): n for n in b.get_nets()}
         zones = []
-        for net, shape in (("BGND", box(100.5, 100.5, 141.4, 149.5)),
-                           ("GND", polygon([(145.6, 100.5), (179.5, 100.5), (179.5, 149.5), (145.6, 149.5)]))):
+        for net, shape in (("BGND", box(100.5, 88.5, 141.4, 149.5)),
+                           ("GND", polygon([(145.6, 88.5), (179.5, 88.5), (179.5, 149.5), (145.6, 149.5)]))):
             for layer in (BoardLayer.BL_F_Cu, BoardLayer.BL_B_Cu):
                 z = Zone()
                 z.type = ZoneType.ZT_COPPER

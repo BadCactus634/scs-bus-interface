@@ -7,8 +7,8 @@ import sys
 
 from cad import kicad_pcb, kicad_sch
 
-BUS = {"BUS_A", "BUS_B", "PTC_OUT", "AC1", "AC2", "VBUS", "BGND", "SUP_D", "SUP_IN", "3V3B", "LED4_A",
-       "SIG", "REF", "CMP_OUT", "TX_B", "OS", "BUF_OUT", "GATE_J", "GATE", "TX_L", "DRAIN"}
+BUS = {"BUS_A", "BUS_B", "PTC_OUT", "AC1", "AC2", "VBUS", "BGND", "SUP_D", "SUP_IN", "3V3B", "LED4_A", "PWR_D", "PWR_L", "CONV_IN",
+       "SIG", "REF", "CMP_OUT", "TX_B", "OS", "BUF_OUT", "GATE", "TX_L", "DRAIN"}
 MINIMUM = 3.0
 
 board = kicad_pcb.read("scs-interface.kicad_pcb")

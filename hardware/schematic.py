@@ -22,6 +22,7 @@ PLACES = {
     "5 Isolation": (25, 195, 2), "6 USB and power": (110, 195, 3),
     "7 ESP32-C3": (250, 195, 3), "8 LEDs, header, test points, holes": (420, 195, 2),
     "9 Expansion (I2C or UART)": (500, 195, 2),
+    "10 Power from the bus (isolated)": (470, 40, 3),
 }
 
 LM393_UNITS = {1: ("1", "2", "3"), 2: ("5", "6", "7"), 3: ("4", "8")}

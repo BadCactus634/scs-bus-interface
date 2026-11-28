@@ -45,6 +45,7 @@ PARTS = {
     "lcsc:CONN-TH_2P-P3.81_KF2EDGR-3.81-2P": ("C441182", 0, -2.4),
     "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A": ("C318884", 0, 0),
     "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12": ("C165948", 0, 0),
+    "scs:Converter_URB_S_6WR3": ("C3031185", 0, 0),
 }
 
 

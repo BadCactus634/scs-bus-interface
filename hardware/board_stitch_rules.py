@@ -4,7 +4,7 @@ import math
 from cad.kicad_pcb import inside
 
 DIA, GAP = 0.6, 0.35
-HOLES = [(104, 104), (104, 146), (176, 104), (176.5, 146.5)]
+HOLES = [(104, 92), (104, 146), (176, 92), (176.5, 146.5)]
 ANTENNA = (173.8, 108, 180, 128)
 
 

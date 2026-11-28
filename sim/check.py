@@ -16,7 +16,7 @@ NGSPICE = os.environ.get("NGSPICE") or shutil.which("ngspice_con") or str(
     Path.home() / "tools/ngspice/Spice64/bin/ngspice_con.exe")
 
 # component values used in the schematic
-VALUES = dict(L="100u", RDAMP="1k", RTOP="100k", RSIG="5.1k", RREF="4.75k",
+VALUES = dict(L="100u", RDAMP="1k", RTOP="100k", RSIG="5.1k", RREF="4.7k",
               CSIG="220p", CREF="10u", RHYS="1Meg", COS="1n", ROS="100k",
               RTX="100", LTX="10u")
 

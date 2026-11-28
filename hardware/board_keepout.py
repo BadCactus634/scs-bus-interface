@@ -22,7 +22,7 @@ def box(x0, y0, x1, y1):
 
 
 # pads of the isolator reach into the barrier; tracks and vias must not
-AREAS = {"isolation barrier": (141.45, 100, 145.55, 150), "antenna": (174.4, 108.6, 180, 127.4)}
+AREAS = {"isolation barrier": (141.45, 88, 145.55, 150), "antenna": (174.4, 108.6, 180, 127.4)}
 
 with kicad_pcb.edit(B) as b:
     have = {z.name for z in b.get_zones()}

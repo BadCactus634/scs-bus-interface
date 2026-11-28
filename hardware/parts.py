@@ -67,7 +67,7 @@ r(X, "R4", "100k", "VBUS", "SIG")
 r(X, "R5", "5.1k", "SIG", "BGND")
 c(X, "C3", "220pF", "SIG", "BGND")
 r(X, "R6", "100k", "VBUS", "REF")
-r(X, "R7", "4.75k", "REF", "BGND")
+r(X, "R7", "4.7k", "REF", "BGND")
 c(X, "C4", "10uF", "REF", "BGND")
 r(X, "R8", "1M", "CMP_OUT", "SIG")
 part(X, "U2", "Comparator:LM393", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "LM393DR2G",
@@ -87,10 +87,7 @@ part(T, "D5", "Device:D_Schottky", SOD323, "BAT54WS", "C3040452", {"2": "OS", "1
 part(T, "U3", "74xGxx:74LVC1G17", "Package_TO_SOT_SMD:SOT-23-5", "SN74LVC1G17",
      "C19829662", {"1": None, "2": "OS", "3": "BGND", "4": "BUF_OUT", "5": "3V3B"})
 c(T, "C7", "100nF", "3V3B", "BGND")
-part(T, "JP1", "Jumper:SolderJumper_2_Open",
-     "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm", "TX ENABLE", "",
-     {"1": "BUF_OUT", "2": "GATE_J"})
-r(T, "R11", "100", "GATE_J", "GATE")
+r(T, "R11", "100", "BUF_OUT", "GATE")
 r(T, "R12", "100k", "GATE", "BGND")
 part(T, "Q1", "Transistor_FET:AO3400A", "Package_TO_SOT_SMD:SOT-23", "SI2310", "C2938374",
      {"1": "GATE", "2": "BGND", "3": "DRAIN"})
@@ -151,16 +148,16 @@ for ref, net, label in (("SW1", "EN", "RESET"), ("SW2", "BOOT", "BOOT")):
 
 H = "8 LEDs, header, test points, holes"
 r(H, "R21", "1k", "+3V3", "LED1_A")
-part(H, "D8", "Device:LED", "LED_SMD:LED_0603_1608Metric", "GREEN POWER", "C12624",
+part(H, "D8", "Device:LED", "LED_SMD:LED_0603_1608Metric", "WHITE PWR", "C2290",
      {"2": "LED1_A", "1": "GND"})
 r(H, "R22", "1k", "LED_ACT", "LED2_A")
-part(H, "D9", "Device:LED", "LED_SMD:LED_0603_1608Metric", "YELLOW ACT", "C2287",
+part(H, "D9", "Device:LED", "LED_SMD:LED_0603_1608Metric", "WHITE ACT", "C2290",
      {"2": "LED2_A", "1": "GND"})
 r(H, "R25", "1k", "LED_USER", "LED3_A")
-part(H, "D11", "Device:LED", "LED_SMD:LED_0603_1608Metric", "BLUE USER", "C2288",
+part(H, "D11", "Device:LED", "LED_SMD:LED_0603_1608Metric", "RED USR", "C2286",
      {"2": "LED3_A", "1": "GND"})
 r(H, "R26", "1k", "3V3B", "LED4_A")
-part(H, "D10", "Device:LED", "LED_SMD:LED_0603_1608Metric", "GREEN BUS ON", "C12624",
+part(H, "D10", "Device:LED", "LED_SMD:LED_0603_1608Metric", "RED BUS ON", "C2286",
      {"2": "LED4_A", "1": "BGND"})
 part(H, "SW3", "Switch:SW_Push", "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
      "USER", "C318884", {"1": "USER_BTN", "2": "GND"})
@@ -176,12 +173,25 @@ for n in range(1, 5):
 E = "9 Expansion (I2C or UART)"
 part(E, "J4", "Connector_Generic:Conn_01x04",
      "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal", "QWIIC", "C160404",
-     {"1": "GND", "2": "QW_3V3", "3": "SDA", "4": "SCL"})
-part(E, "JP2", "Jumper:SolderJumper_2_Open",
-     "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm", "3V3 LINK", "",
-     {"1": "+3V3", "2": "QW_3V3"})
+     {"1": "GND", "2": "+3V3", "3": "SDA", "4": "SCL"})
 r(E, "R23", "4.7k", "+3V3", "SDA")
 r(E, "R24", "4.7k", "+3V3", "SCL")
 
+P = "10 Power from the bus (isolated)"
+part(P, "D12", "Device:D_Schottky", "Diode_SMD:D_SMA", "SS34", "C8678",
+     {"2": "VBUS", "1": "PWR_D"})
+part(P, "R27", "Device:R", "Resistor_SMD:R_1206_3216Metric", "100", "C17901",
+     {"1": "PWR_D", "2": "PWR_L"})
+part(P, "L4", "Device:L", "Inductor_SMD:L_Changjiang_FNR6045S", "10mH", "C168108",
+     {"1": "PWR_L", "2": "CONV_IN"})
+part(P, "C16", "Device:C_Polarized", "Capacitor_SMD:CP_Elec_8x10", "100uF/63V", "C487384",
+     {"1": "CONV_IN", "2": "BGND"})
+c(P, "C17", "10uF/50V", "CONV_IN", "BGND")
+part(P, "U8", "scs:URB2405S-6WR3", "scs:Converter_URB_S_6WR3", "URB2405S-6WR3", "C3031185",
+     {"1": "BGND", "2": "CONV_IN", "3": None, "5": None, "6": "CONV_5V", "7": "GND", "8": None})
+c(P, "C18", "10uF", "CONV_5V", "GND")
+part(P, "D13", "Device:D_Schottky", "Diode_SMD:D_SMA", "SS34", "C8678",
+     {"2": "CONV_5V", "1": "+5V"})
+
 # nets whose only driver is a connector or a passive: ERC needs a power flag
-FLAGS = ["BGND", "VBUS", "SUP_IN", "GND", "USB_5V", "+5V"]
+FLAGS = ["BGND", "VBUS", "SUP_IN", "GND", "USB_5V", "+5V", "CONV_IN"]

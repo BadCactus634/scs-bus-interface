@@ -4,19 +4,19 @@ A small board that reads and writes the BTicino / Legrand SCS bus (MyHOME automa
 
 ![The board](docs/images/board-angle.png)
 
-> **Status: revision 1.0, not built yet.** The circuit passes simulation, ERC and DRC, but no board has been assembled and nothing has been connected to a real bus. The pulse amplitude on the bus is still to be measured. If you order it now you are ordering a prototype. Photos of the real board will land here when it arrives.
+> **Status: revision 1.2, not built yet.** The circuit passes simulation, ERC and DRC, but no board has been assembled and nothing has been connected to a real bus. The pulse amplitude on the bus is still to be measured. If you order it now you are ordering a prototype. Photos of the real board will land here when it arrives.
 
 I'm an electrician, and I wanted to open my door and control a MyHOME installation from my own software without buying a gateway for every house.
 
 ## What it does
 
 * Receives and transmits on the 2 wire bus, either polarity.
-* Galvanically isolated: the bus side is powered by the bus (about 6 mA), the logic side by USB.
+* Galvanically isolated, and powered from the bus alone through an isolated converter. USB also works, and flashes the ESP32-C3.
 * The receive threshold follows the bus level, so it does not care whether the bus sits at 20 or 28 V.
 * The transmit pulse is limited in hardware: if the firmware hangs with the output high, the bus is released within 200 µs.
-* A solder jumper keeps the transmitter disconnected until you close it, so the first tests are listen only.
-* ESP32-C3 with USB-C, a UART header for a Raspberry Pi and a Qwiic connector (I2C or UART).
-* Reset, boot and user buttons, LEDs for power, bus power, activity and one free for you.
+* ESP32-C3 with PCB antenna, USB-C (power, programming, serial), a UART header for a Raspberry Pi and a Qwiic connector (I2C or UART).
+* Reset, boot and user buttons, LEDs for power, bus, activity and one free for you.
+* A [snap-fit case](docs/case.md) you can print.
 
 ![Top view](docs/images/board-top.png)
 
@@ -27,6 +27,7 @@ I'm an electrician, and I wanted to open my door and control a MyHOME installati
 | [The SCS bus](docs/scs-bus.md) | voltages, signal, telegrams, installation limits, and how sure each number is |
 | [The board](docs/board.md) | block diagram, circuit, connectors, jumpers, test points, simulation |
 | [Panels and MyHOME_Suite](docs/myhome.md) | DIN modules, power supplies, configuration, OpenWebNet |
+| [Case](docs/case.md) | printable snap-fit case |
 | [Measurements](docs/measurements.md) | what to check with an oscilloscope before trusting any of this |
 | [Ordering](docs/ordering.md) | JLCPCB files, costs, bring up |
 | [Sources](docs/sources.md) | everything I read |
@@ -37,6 +38,7 @@ I'm an electrician, and I wanted to open my door and control a MyHOME installati
 ```
 hardware/     KiCad project and the scripts that draw, place, route and export it
 production/   gerbers, BOM and placement file for JLCPCB
+case/         3D printable case (build123d, STL, STEP)
 sim/          ngspice model of the front end and its checks
 docs/         documentation and renders
 ```

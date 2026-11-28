@@ -21,7 +21,7 @@ HERE = Path(__file__).parent
 OUT = HERE.parent / "production"
 CACHE = HERE / "rotations.json"
 # through hole parts: the holes are on the board, solder them yourself and save the labour fee
-BY_HAND = ("J1", "J3")
+BY_HAND = ("J1", "J3", "U8", "L1", "L2", "L3", "L4", "C16", "F1", "D2", "R13")
 # these have no polarity to get wrong and their footprints are centred
 SYMMETRIC = ("R", "C", "L", "F", "SW")
 

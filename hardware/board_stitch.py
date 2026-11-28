@@ -8,7 +8,7 @@ from board_stitch_rules import free
 
 B = "scs-interface.kicad_pcb"
 DIA, DRILL, PITCH = 0.6, 0.3, 2.5
-AREAS = {"BGND": (101.2, 101.2, 140.8, 148.8), "GND": (146.2, 101.2, 178.8, 148.8)}
+AREAS = {"BGND": (101.2, 89.2, 140.8, 148.8), "GND": (146.2, 89.2, 178.8, 148.8)}
 
 board = kicad_pcb.read(B)
 
