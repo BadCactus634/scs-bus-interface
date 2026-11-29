@@ -1,6 +1,10 @@
 # Ordering from JLCPCB
 
-Revision 1.3 has not been built yet: the first order is a prototype run. Five assembled boards is the minimum.
+Revision 1.3 has not been built yet: the first order is a prototype run. Five bare boards is the minimum, of which
+only two need to be assembled.
+
+If the board is going on a video door entry system, [measure it](measurements.md) before ordering: the result can
+still change the hardware.
 
 ## Files in `production/`
 
