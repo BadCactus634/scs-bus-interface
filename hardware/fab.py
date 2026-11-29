@@ -20,8 +20,10 @@ from parts import BLOCKS
 HERE = Path(__file__).parent
 OUT = HERE.parent / "production"
 CACHE = HERE / "rotations.json"
-# through hole parts: the holes are on the board, solder them yourself and save the labour fee
-BY_HAND = ("J1", "J3", "U8", "L1", "L2", "L3", "L4", "C16", "F1", "D2", "R13")
+# JLCPCB mounts every part on the board, through hole ones included. The plug that goes into the
+# bus socket is not soldered, so it is not in the BOM: buy it separately.
+# electrolytic capacitors: their rotation has to be checked like the other polarised parts
+POLARISED = ("C16",)
 # these have no polarity to get wrong and their footprints are centred
 SYMMETRIC = ("R", "C", "L", "F", "SW")
 
@@ -55,7 +57,7 @@ def reference_footprint(lcsc, folder):
 
 def board_footprint(name):
     lib, part = name.split(":")
-    folder = HERE / "lib" / ("lcsc.pretty" if lib == "lcsc" else f"footprints/{lib}.pretty")
+    folder = HERE / "lib" / (f"{lib}.pretty" if lib in ("lcsc", "scs") else f"footprints/{lib}.pretty")
     return pads(folder / f"{part}.kicad_mod")
 
 
@@ -82,11 +84,15 @@ def compare(jlc, ours):
     return [angle, round(mean(ours, 0) - tx, 3), round(mean(ours, 1) - ty, 3)]
 
 
+def symmetric(ref):
+    return ref.startswith(SYMMETRIC) and ref not in POLARISED
+
+
 def corrections(parts):
     known = json.loads(CACHE.read_text())
     with tempfile.TemporaryDirectory() as tmp:
         for ref, (_, footprint, lcsc) in sorted(parts.items()):
-            if ref.startswith(SYMMETRIC) or lcsc in known:
+            if symmetric(ref) or lcsc in known:
                 continue
             jlc = reference_footprint(lcsc, tmp)
             if jlc is None:
@@ -99,12 +105,6 @@ def corrections(parts):
 def main():
     parts = {ref: (value, footprint, lcsc) for block in BLOCKS.values()
              for ref, _, footprint, value, lcsc, _ in block if lcsc}
-    by_hand = {ref: parts.pop(ref) for ref in BY_HAND}
-    with open(OUT / "hand-soldered.csv", "w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["Designator", "Comment", "LCSC Part #"])
-        w.writerows([ref, value, lcsc] for ref, (value, _, lcsc) in by_hand.items())
-        w.writerow(["plug for J1", "KF2EDGK-3.81-2P", "C440858"])
     with open(OUT / "raw" / "scs-interface-pos.csv", newline="") as f:
         positions = {row["Ref"]: row for row in csv.DictReader(f)}
     fix = corrections(parts)
@@ -124,7 +124,7 @@ def main():
         for ref in sorted(parts):
             row, lcsc = positions[ref], parts[ref][2]
             x, y, angle = float(row["PosX"]), float(row["PosY"]), float(row["Rot"])
-            offset, sx, sy = (0, 0, 0) if ref.startswith(SYMMETRIC) else fix[lcsc]
+            offset, sx, sy = (0, 0, 0) if symmetric(ref) else fix[lcsc]
             dx, dy = turn(sx, sy, angle)
             w.writerow([ref, f"{x + dx:.3f}mm", f"{y - dy:.3f}mm", "Top",
                         int(round(angle + offset)) % 360])  # the pos file has y up

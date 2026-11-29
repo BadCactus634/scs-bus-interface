@@ -2,6 +2,8 @@
 
 ## 1.3 (not built yet)
 
+* Production files: JLCPCB now mounts every part, through hole ones included. Only the plug of the bus
+  terminal is bought separately.
 * Receive threshold moved to about 1.45 V below idle (R5 4.99 k), after measuring a real system. The simulation now includes the measured pulse shape.
 * Fixed the converter footprint: its body outline was mirrored with respect to the pins. The converter moved up 2 mm.
 * Case: posts that hold the board down, USB opening that takes a plug.

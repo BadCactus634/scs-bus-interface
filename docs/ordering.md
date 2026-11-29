@@ -7,26 +7,28 @@ Revision 1.3 has not been built yet: the first order is a prototype run. Five as
 | File | What |
 |---|---|
 | `gerbers-jlcpcb.zip` | the bare board, drill file included |
-| `bom-jlcpcb.csv` | parts JLCPCB mounts |
+| `bom-jlcpcb.csv` | parts JLCPCB mounts: everything on the board |
 | `cpl-jlcpcb.csv` | where they go |
-| `hand-soldered.csv` | parts you buy and solder yourself |
 
 ## Step by step
 
 1. Go to jlcpcb.com, sign in, **Add gerber file** and upload `gerbers-jlcpcb.zip`.
 2. Check the preview: 80 x 62 mm, 2 layers.
 3. Board options: quantity 5, thickness 1.6 mm, PCB colour black, silkscreen white, surface finish LeadFree HASL, outer copper 1 oz. Leave the rest as proposed.
-4. Switch on **PCB Assembly**: assembly side **Top**, quantity 5. Choose **Standard** if Economic refuses the ESP32 module.
+4. Switch on **PCB Assembly**: assembly side **Top**, quantity 5, or 2 if you only want two boards populated (the others come bare, and you save their
+   parts). Choose **Standard** if Economic refuses the ESP32 module or the through hole parts.
 5. **Next**, then upload `bom-jlcpcb.csv` as BOM and `cpl-jlcpcb.csv` as CPL.
-6. In the part list every line must be matched and in stock: 36 lines. The parts of `hand-soldered.csv` are not in the BOM on purpose.
-7. **Placement preview**: this is the step that matters. Check pin 1 of U1 to U7 and Q1, the cathode bar of the diodes, the polarity of the LEDs, and that J2 (USB) and J4 (Qwiic) point out of the board. If a part is turned, rotate it in the preview.
+6. In the part list every line must be matched and in stock: 46 lines. The through hole parts (bus socket J1, UART header J3,
+   converter U8) are soldered by hand by JLCPCB, for a small labour fee.
+7. **Placement preview**: this is the step that matters. Check pin 1 of U1 to U8 and Q1, the cathode bar of the diodes and of the TVS D2, the polarity of
+   the LEDs and of the capacitor C16, and that J2 (USB) and J4 (Qwiic) point out of the board. If a part is turned, rotate it in the preview.
 8. Product description: electronic development board, hobby use. Add to cart, choose shipping, pay. Wait for their engineering check and answer if they ask about a part.
 
-Buy the parts of `hand-soldered.csv` (LCSC accepts the same codes). The bus terminal also needs its plug.
+## What to buy separately
 
-## Solder yourself
-
-Bus terminal J1 and UART header J3, the converter U8, the inductors L1 to L4, the capacitor C16 (mind the polarity), the fuse F1, the TVS D2 (mind the cathode) and the resistor R13. The converter body goes over its printed outline, pin 1 on the square pad.
+Only the plug of the bus terminal, the part you screw the two wires into: 2 poles, 3.81 mm pitch,
+`KF2EDGK-3.81-2P` (LCSC C440858). It plugs into J1 and is not soldered. Check the pitch if you use
+one you already have: 5.08 mm plugs look the same and do not fit.
 
 ## What the price is made of
 
@@ -37,8 +39,9 @@ Estimate for 5 boards, not a quote (late 2026). Most of it is fixed:
 | Bare boards | about 5 to 10 |
 | Assembly setup (Standard, probably required by the ESP32 module) | about 25 |
 | Stencil | about 8 to 16 |
-| Extended part fee, 9 parts at about 3 | about 27 |
-| Components, 5 boards | about 27 |
+| Extended part fees, about 3 for each extended part type | about 50 to 57 |
+| Hand soldering of the through hole parts | about 5 |
+| Components, 5 boards | about 55 (the converter alone is about 24) |
 | Shipping | 20 and more |
 
 Check stock before ordering: `python hardware/prices.py 5`.

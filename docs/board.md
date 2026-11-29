@@ -47,7 +47,7 @@
 
 | Name | What |
 |---|---|
-| SCS BUS | pluggable terminal, 3.81 mm, soldered by hand like the UART header. Socket C441182, plug C440858 |
+| SCS BUS | pluggable terminal, 3.81 mm. Socket C441182 (mounted), plug C440858 (buy it separately) |
 | USB | power, programming and serial, all through the ESP32-C3's native USB (hold BOOT, press RESET, flash). No header is needed to program it |
 | UART | 5V, 3V3, GND, TXD (from the board), RXD (into the board). 3.3 V logic. The 5V pin is for feeding the Pi: do not feed the board from it |
 | QWIIC | GND, 3V3 (from the board), SDA (GPIO6), SCL (GPIO7), 4.7 k pull ups. Usable as UART from firmware |
