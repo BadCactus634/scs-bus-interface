@@ -42,7 +42,7 @@ VIEWS = {
 PARTS = {
     "lcsc:WIFIM-SMD_ESP32-C3-MINI-1": ("C2838502", 0, 2.7),
     "lcsc:MBS_L4.7-W3.8-P2.40-LS7.0-TL": ("C2488", 0, 0),
-    "lcsc:CONN-TH_2P-P3.81_KF2EDGR-3.81-2P": ("C441182", 0, -2.4),
+    "lcsc:CONN-TH_2P-P5.08_KF2EDGR-5.08-2P": ("C441204", -2.4, -1.4),
     "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A": ("C318884", 0, 0),
     "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12": ("C165948", 0, 0),
     "scs:Converter_URB_S_6WR3": ("C3031185", 8.89, -2.25, 12.0),

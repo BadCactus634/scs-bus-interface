@@ -890,7 +890,7 @@
       {
         "filename": "scs-interface.kicad_sch",
         "name": "",
-        "uuid": "9ec04a88-062a-4b11-b302-403bd3607df5"
+        "uuid": "946fddfe-602b-4742-875f-21f18b5e830a"
       }
     ],
     "used_designators": "",
@@ -898,7 +898,7 @@
   },
   "sheets": [
     [
-      "9ec04a88-062a-4b11-b302-403bd3607df5",
+      "946fddfe-602b-4742-875f-21f18b5e830a",
       ""
     ]
   ],

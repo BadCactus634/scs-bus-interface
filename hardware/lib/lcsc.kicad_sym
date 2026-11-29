@@ -573,7 +573,7 @@
     )
   )
 
-  (symbol "KF2EDGR-3.81-2P"
+  (symbol "KF2EDGR-5.08-2P"
     (in_bom yes)
     (on_board yes)
     (property
@@ -585,21 +585,21 @@
     )
     (property
       "Value"
-      "KF2EDGR-3.81-2P"
+      "KF2EDGR-5.08-2P"
       (id 1)
       (at 0 -6.35 0)
       (effects (font (size 1.27 1.27) ) )
     )
     (property
       "Footprint"
-      "lcsc:CONN-TH_2P-P3.81_KF2EDGR-3.81-2P"
+      "lcsc:CONN-TH_2P-P5.08_KF2EDGR-5.08-2P"
       (id 2)
       (at 0 -8.89 0)
       (effects (font (size 1.27 1.27) ) hide)
     )
     (property
       "Datasheet"
-      "https://lcsc.com/product-detail/Pluggable-System-Terminal-Block_Cixi-Kefa-Elec-KF2EDGR-3-81-2P_C441182.html"
+      "https://lcsc.com/product-detail/Pluggable-System-Terminal-Block_Cixi-Kefa-Elec-KF2EDGR-5-08-2P_C441204.html"
       (id 3)
       (at 0 -11.43 0)
       (effects (font (size 1.27 1.27) ) hide)
@@ -613,14 +613,14 @@
     )
     (property
       "MPN"
-      "KF2EDGR-3.81-2P"
+      "KF2EDGR-5.08-2P"
       (id 5)
       (at 0 -16.51 0)
       (effects (font (size 1.27 1.27) ) hide)
     )
     (property
       "LCSC Part"
-      "C441182"
+      "C441204"
       (id 6)
       (at 0 -19.05 0)
       (effects (font (size 1.27 1.27) ) hide)
@@ -632,7 +632,7 @@
       (at 0 -21.59 0)
       (effects (font (size 1.27 1.27) ) hide)
     )
-    (symbol "KF2EDGR-3.81-2P_0_1"
+    (symbol "KF2EDGR-5.08-2P_0_1"
       (rectangle
         (start -1.27 3.81)
         (end 3.81 -3.81)

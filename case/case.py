@@ -30,7 +30,7 @@ BUTTONS = [(51.4, 17), (51.4, 25), (51.4, 33)]            # RESET, BOOT, USER
 LEDS = [(57.8, 30), (57.8, 33.5), (57.8, 37), (11.5, 25.2)]  # PWR, ACT, USR, BUS ON
 
 # openings in the walls: (wall, centre along the wall, width, height above the board top)
-TERMINAL = ("left", at(0, 37)[1], 12.5, 13.0)    # J1, wire side faces the left wall (board 7.9 mm)
+TERMINAL = ("left", at(0, 37)[1], 12.5, 13.0)    # J1, wire side faces the left wall (10.2 mm wide, 5.08 mm pitch)
 USB = ("bottom", at(62, 0)[0], 12.5, 5.2, 1.9)   # J2, wide enough for the plug overmold
 QWIIC = ("top", at(68.7, 0)[0], 8.5, 4.8)        # J4
 WINDOWS = [("bottom", -12.0), ("bottom", 8.0), ("top", -12.0), ("top", 8.0)]  # snap windows

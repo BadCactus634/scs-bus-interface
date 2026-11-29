@@ -38,8 +38,8 @@ def tp(block, ref, net):
 
 
 B = "1 Bus input"
-part(B, "J1", "lcsc:KF2EDGR-3.81-2P", "lcsc:CONN-TH_2P-P3.81_KF2EDGR-3.81-2P",
-     "SCS BUS", "C441182", {"1": "BUS_A", "2": "BUS_B"})
+part(B, "J1", "lcsc:KF2EDGR-5.08-2P", "lcsc:CONN-TH_2P-P5.08_KF2EDGR-5.08-2P",
+     "SCS BUS", "C441204", {"1": "BUS_A", "2": "BUS_B"})
 part(B, "F1", "Device:Polyfuse", "Fuse:Fuse_1206_3216Metric", "250mA/33V", "C2977524",
      {"1": "BUS_A", "2": "PTC_OUT"})
 for ref, a, b in (("L1", "PTC_OUT", "AC1"), ("L2", "BUS_B", "AC2")):

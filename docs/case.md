@@ -8,4 +8,4 @@
 * The UART header has no opening: to use it, leave the lid off or cut a notch.
 * Print the base as it is and the lid with its outer face on the bed. PETG or ASA, 0.2 mm layers, 3 perimeters.
 
-The case was checked against the 3D model of the board (no interference), not on a real board. Snap tolerances are a first guess. Check that 84 x 66 x 21 mm fits your wall box: a round box or a three module box may be too narrow.
+The case was checked against the 3D model of the board (no interference), not on a real board. Snap tolerances are a first guess. The bus terminal opening (12.5 mm wide) was not checked against a real 5.08 mm plug: have the plug in hand before printing. Check that 84 x 66 x 21 mm fits your wall box: a round box or a three module box may be too narrow.

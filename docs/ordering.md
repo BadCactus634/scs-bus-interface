@@ -11,7 +11,7 @@ still change the hardware.
 | File | What |
 |---|---|
 | `gerbers-jlcpcb.zip` | the bare board, drill file included |
-| `bom-jlcpcb.csv` | parts JLCPCB mounts: everything on the board |
+| `bom-jlcpcb.csv` | parts JLCPCB mounts: everything except the bus socket J1 |
 | `cpl-jlcpcb.csv` | where they go |
 
 ## Step by step
@@ -22,17 +22,18 @@ still change the hardware.
 4. Switch on **PCB Assembly**: assembly side **Top**, quantity 5, or 2 if you only want two boards populated (the others come bare, and you save their
    parts). Choose **Standard** if Economic refuses the ESP32 module or the through hole parts.
 5. **Next**, then upload `bom-jlcpcb.csv` as BOM and `cpl-jlcpcb.csv` as CPL.
-6. In the part list every line must be matched and in stock: 46 lines. The through hole parts (bus socket J1, UART header J3,
-   converter U8) are soldered by hand by JLCPCB, for a small labour fee.
+6. In the part list every line must be matched and in stock: 45 lines. The through hole parts (UART header J3, converter U8)
+   are soldered by hand by JLCPCB, for a small labour fee. The bus socket J1 is not in the list: you solder it.
 7. **Placement preview**: this is the step that matters. Check pin 1 of U1 to U8 and Q1, the cathode bar of the diodes and of the TVS D2, the polarity of
    the LEDs and of the capacitor C16, and that J2 (USB) and J4 (Qwiic) point out of the board. If a part is turned, rotate it in the preview.
 8. Product description: electronic development board, hobby use. Add to cart, choose shipping, pay. Wait for their engineering check and answer if they ask about a part.
 
 ## What to buy separately
 
-Only the plug of the bus terminal, the part you screw the two wires into: 2 poles, 3.81 mm pitch,
-`KF2EDGK-3.81-2P` (LCSC C440858). It plugs into J1 and is not soldered. Check the pitch if you use
-one you already have: 5.08 mm plugs look the same and do not fit.
+The bus terminal, socket and plug: 2 poles, 5.08 mm pitch, the very common 2EDG family, usually sold
+as a pair. Take the **right angle (90 degrees)** socket, not the straight one (LCSC: socket C441204,
+plug C440880). Solder the two pins of the socket into J1 with its mouth towards the board edge; the
+plug is the part you screw the two wires into. 3.81 mm terminals look the same and do not fit.
 
 ## What the price is made of
 

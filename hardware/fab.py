@@ -20,8 +20,9 @@ from parts import BLOCKS
 HERE = Path(__file__).parent
 OUT = HERE.parent / "production"
 CACHE = HERE / "rotations.json"
-# JLCPCB mounts every part on the board, through hole ones included. The plug that goes into the
-# bus socket is not soldered, so it is not in the BOM: buy it separately.
+# JLCPCB mounts every part on the board, through hole ones included, except the bus socket: two
+# pins, sold together with its plug for less than JLCPCB asks to fit it.
+SOLDERED_BY_YOU = ("J1",)
 # electrolytic capacitors: their rotation has to be checked like the other polarised parts
 POLARISED = ("C16",)
 # these have no polarity to get wrong and their footprints are centred
@@ -104,7 +105,7 @@ def corrections(parts):
 
 def main():
     parts = {ref: (value, footprint, lcsc) for block in BLOCKS.values()
-             for ref, _, footprint, value, lcsc, _ in block if lcsc}
+             for ref, _, footprint, value, lcsc, _ in block if lcsc and ref not in SOLDERED_BY_YOU}
     with open(OUT / "raw" / "scs-interface-pos.csv", newline="") as f:
         positions = {row["Ref"]: row for row in csv.DictReader(f)}
     fix = corrections(parts)

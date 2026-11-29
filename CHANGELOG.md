@@ -2,10 +2,11 @@
 
 ## 1.3 (not built yet)
 
+* Bus terminal changed from 3.81 to 5.08 mm pitch (2EDG family), easy to find and cheap. Its socket is no longer fitted by JLCPCB:
+  buy socket and plug as a pair and solder the two pins.
 * Ground stitching on the logic side was missing (8 vias instead of about 150): fixed, plus a via next
   to the USB ESD protection. `layout_checks.py` now checks both.
-* Production files: JLCPCB now mounts every part, through hole ones included. Only the plug of the bus
-  terminal is bought separately.
+* Production files: JLCPCB now mounts the through hole parts too.
 * Receive threshold moved to about 1.45 V below idle (R5 4.99 k), after measuring a real system. The simulation now includes the measured pulse shape.
 * Fixed the converter footprint: its body outline was mirrored with respect to the pins. The converter moved up 2 mm.
 * Case: posts that hold the board down, USB opening that takes a plug.
