@@ -2,6 +2,8 @@
 
 ## 1.3 (not built yet)
 
+* Ground stitching on the logic side was missing (8 vias instead of about 150): fixed, plus a via next
+  to the USB ESD protection. `layout_checks.py` now checks both.
 * Production files: JLCPCB now mounts every part, through hole ones included. Only the plug of the bus
   terminal is bought separately.
 * Receive threshold moved to about 1.45 V below idle (R5 4.99 k), after measuring a real system. The simulation now includes the measured pulse shape.

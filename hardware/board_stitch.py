@@ -23,8 +23,6 @@ with kicad_pcb.edit(B) as b:
     taken = [v.at for v in board.vias]
     vias = []
     for net, (x0, y0, x1, y1) in AREAS.items():
-        if any(v.net.lstrip("/") == net for v in board.vias):
-            continue
         y = y0
         while y <= y1:
             x = x0

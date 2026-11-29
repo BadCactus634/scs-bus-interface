@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 rm -f scs-interface.kicad_pcb
-for step in board_import board_place board_keepout board_route board_zones board_stitch board_islands board_last; do
+for step in board_import board_place board_keepout board_route board_zones board_stitch board_islands board_last board_esd; do
     echo "== $step"
     cad run $step.py | grep -E "NOT|FAIL|warnings:|vias|OK:|no room" || true
 done

@@ -1,4 +1,4 @@
-"""What DRC does not check: isolation distance and board against schematic.
+"""What DRC does not check: isolation distance, ground stitching and board against schematic.
 
 usage: cad run layout_checks.py
 """
@@ -10,6 +10,8 @@ from cad import kicad_pcb, kicad_sch
 BUS = {"BUS_A", "BUS_B", "PTC_OUT", "AC1", "AC2", "VBUS", "BGND", "SUP_D", "SUP_IN", "3V3B", "LED4_A", "PWR_D", "PWR_L", "CONV_IN",
        "SIG", "REF", "CMP_OUT", "TX_B", "OS", "BUF_OUT", "GATE", "TX_L", "DRAIN"}
 MINIMUM = 3.0
+STITCHING = {"GND": 100, "BGND": 100}     # vias: a ground with only the routing vias is not stitched
+ESD_PADS = {("U5", "2"): 2.0}             # mm to the nearest via of the same net
 
 board = kicad_pcb.read("scs-interface.kicad_pcb")
 sch = kicad_sch.read("scs-interface.kicad_sch")
@@ -52,4 +54,16 @@ different = [k for k in sorted(set(want) | set(have)) if (want.get(k) or "") != 
 for k in different[:20]:
     print(k, "schematic:", want.get(k), "board:", have.get(k))
 print(f"board against schematic: {len(different)} differences over {len(have)} pads")
-sys.exit(0 if gap >= MINIMUM - 0.01 and not different else 1)
+weak = []
+for net, wanted in STITCHING.items():
+    count = sum(v.net.lstrip("/") == net for v in board.vias)
+    print(f"stitching {net}: {count} vias (minimum {wanted})")
+    if count < wanted:
+        weak.append(net)
+for (part, number), reach in ESD_PADS.items():
+    pad = next(p for p in board.pads if p.part == part and p.number == number)
+    near = min(math.dist(pad.at, v.at) for v in board.vias if v.net == pad.net)
+    print(f"{part}.{number}: ground via at {near:.2f} mm (maximum {reach})")
+    if near > reach:
+        weak.append(part)
+sys.exit(0 if gap >= MINIMUM - 0.01 and not different and not weak else 1)
