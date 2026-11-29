@@ -1,4 +1,4 @@
-"""Silkscreen: labels as filled outlines, the A8 waveform and the isolation line.
+"""Silkscreen: labels as filled outlines on both sides, the A8 waveform and the isolation line.
 
 usage: python silkscreen.py     (needs fontTools; run after the board is routed)
 The font is Bahnschrift, shipped with Windows; set SILK_FONT to use another one.
@@ -19,12 +19,9 @@ TAG = "51150000"  # first group of every uuid made here, so a second run replace
 
 # text, x, y (baseline centre or start), cap height mm, anchor, weight, tracking
 LABELS = [
-    ("SCS INTERFACE", 108.4, 103.4, 1.8, "start", 600, 0.05),
-    ("REV 1.3", 108.4, 105.9, 1.2, "start", 400, 0.18),
-    ("DESIGNED BY", 108.4, 145.0, 1.0, "start", 400, 0.12),
-    ("STEFANO ROSSI", 108.4, 148.4, 1.6, "start", 600, 0.06),
+    ("SCS", 102.0, 104.0, 4.0, "start", 700, 0.06),
+    ("INTERFACE", 102.0, 106.9, 1.7, "start", 600, 0.06),
     ("SCS BUS", 105.0, 117.4, 1.5, "middle", 600, 0.08),
-    ("27 V", 105.0, 133.8, 1.2, "middle", 400, 0.12),
     ("BUS", 140.6, 149.0, 1.2, "end", 600, 0.1),
     ("LOGIC", 145.9, 149.0, 1.2, "start", 600, 0.1),
     ("USB", 171.0, 148.9, 1.3, "middle", 600, 0.1),
@@ -42,16 +39,31 @@ LABELS = [
     ("USER", 151.4, 125.4, 1.2, "middle", 400, 0.1),
     ("BUS ON", 113.5, 111.2, 1.2, "middle", 400, 0.08),
     ("QWIIC", 168.7, 99.0, 1.2, "middle", 600, 0.1),
-    ("3V3", 168.7, 102.0, 1.2, "middle", 400, 0.08),
-    ("V+", 130.0, 117.3, 1.2, "middle", 400, 0.05),
-    ("0V", 130.0, 134.1, 1.2, "middle", 400, 0.05),
-    ("SIG", 129.8, 106.1, 1.2, "middle", 400, 0.05),
-    ("REF", 134.6, 106.1, 1.2, "middle", 400, 0.05),
-    ("CMP", 138.6, 108.6, 1.2, "end", 400, 0.05),
-    ("GATE", 132.4, 146.6, 1.2, "end", 400, 0.05),
-    ("GND", 153.5, 149.2, 1.2, "middle", 400, 0.05),
-    ("3V3", 155.4, 132.2, 1.2, "middle", 400, 0.05),
+    # test points: for whoever debugs the board, so smaller than the rest
+    ("V+", 130.0, 117.3, 1.0, "middle", 400, 0.05),
+    ("0V", 130.0, 133.9, 1.0, "middle", 400, 0.05),
+    ("SIG", 129.8, 105.9, 1.0, "middle", 400, 0.05),
+    ("REF", 134.6, 105.9, 1.0, "middle", 400, 0.05),
+    ("CMP", 138.6, 108.5, 1.0, "end", 400, 0.05),
+    ("GATE", 132.4, 146.5, 1.0, "end", 400, 0.05),
+    ("GND", 153.5, 149.1, 1.0, "middle", 400, 0.05),
+    ("3V3", 155.4, 132.3, 1.0, "middle", 400, 0.05),
 ]
+
+# Back side. Coordinates are as seen looking at the back (mirrored when written).
+BACK = [
+    ("SCS INTERFACE", 158.5, 106.0, 2.8, "middle", 600, 0.06),
+    ("REV 1.3", 158.5, 109.8, 1.4, "middle", 400, 0.18),
+    ("DESIGNED BY", 158.5, 137.0, 1.2, "middle", 400, 0.12),
+    ("STEFANO ROSSI", 158.5, 141.8, 2.2, "middle", 600, 0.06),
+    ("ESP32-C3  WIFI + BLE", 119.5, 106.0, 1.4, "middle", 600, 0.06),
+    ("READS AND WRITES THE SCS BUS", 119.5, 110.0, 1.4, "middle", 400, 0.06),
+    ("ISOLATED FROM THE BUS", 119.5, 114.0, 1.4, "middle", 400, 0.06),
+    ("POWERED BY THE BUS OR USB", 119.5, 118.0, 1.4, "middle", 400, 0.06),
+    ("FUSE AND SURGE PROTECTION", 119.5, 122.0, 1.4, "middle", 400, 0.06),
+    ("USB-C  UART  QWIIC 3V3", 119.5, 126.0, 1.4, "middle", 400, 0.06),
+]
+MIRROR = 280.0  # x on the board = MIRROR - x as seen from the back
 
 
 class Flatten(BasePen):
@@ -161,18 +173,18 @@ def ident():
     return TAG + str(uuid.uuid4())[8:]
 
 
-def polygon(points):
+def polygon(points, layer="F.SilkS"):
     pts = " ".join(f"(xy {x:.4f} {y:.4f})" for x, y in points)
     return (f'\t(gr_poly (pts {pts}) (stroke (width 0) (type solid)) (fill yes) '
-            f'(layer "F.SilkS") (uuid "{ident()}"))\n')
+            f'(layer "{layer}") (uuid "{ident()}"))\n')
 
 
-def line(a, b, width=0.18):
+def line(a, b, width=0.18, layer="F.SilkS"):
     return (f'\t(gr_line (start {a[0]:.3f} {a[1]:.3f}) (end {b[0]:.3f} {b[1]:.3f}) '
-            f'(stroke (width {width}) (type solid)) (layer "F.SilkS") (uuid "{ident()}"))\n')
+            f'(stroke (width {width}) (type solid)) (layer "{layer}") (uuid "{ident()}"))\n')
 
 
-def waveform(x, y, bit, height):
+def waveform(x, y, bit, height, layer):
     """The byte that opens every SCS telegram, A8, as it looks on the wire.
 
     Start bit, eight data bits LSB first, stop bit. A zero is a dip for a third of the bit.
@@ -184,7 +196,8 @@ def waveform(x, y, bit, height):
         if value == 0:
             points += [(a, y), (a, y + height), (a + bit / 3, y + height), (a + bit / 3, y)]
     points.append((x + len(bits) * bit, y))
-    return [line(a, b) for a, b in zip(points, points[1:]) if a != b]
+    return [line((MIRROR - a[0], a[1]), (MIRROR - b[0], b[1]), 0.25, layer)
+            for a, b in zip(points, points[1:]) if a != b]
 
 
 def main():
@@ -200,7 +213,9 @@ def main():
     items = []
     for label in LABELS:
         items += [polygon(p) for p in text(*label)]
-    items += waveform(116.4, 105.0, 1.0, 0.9)
+    for label in BACK:
+        items += [polygon([(MIRROR - x, y) for x, y in p], "B.SilkS") for p in text(*label)]
+    items += waveform(150.0, 112.5, 1.7, 1.8, "B.SilkS")
     y = 89.0
     while y < 147.0:
         if not (118.5 < y < 130.0 or 86.5 < y < 100.5):  # isolator and converter

@@ -2,7 +2,8 @@
 
 ## 1.3 (not built yet)
 
-* Silkscreen: the Qwiic connector is now marked 3V3 (the old "5V ISOLATED" text under it was misleading).
+* Silkscreen redone: name next to the bus terminal, smaller test point labels, superfluous texts
+  removed; revision, waveform, author and features on the back.
 * Bus terminal changed from 3.81 to 5.08 mm pitch (2EDG family), easy to find and cheap. Its socket is no longer fitted by JLCPCB:
   buy socket and plug as a pair and solder the two pins.
 * Ground stitching on the logic side was missing (8 vias instead of about 150): fixed, plus a via next
