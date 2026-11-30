@@ -2,7 +2,7 @@
 
 ## What was measured (28 November 2026)
 
-A MyHOME automation bus (a friend's house), NI VirtualBench, 10x probe, AC coupled, 1 V/div, 1 ms/div. **Not** a video door entry system: that one is still to be measured.
+A MyHOME automation bus, NI VirtualBench, 10x probe, AC coupled, 1 V/div, 1 ms/div. **Not** a video door entry system: that one is still to be measured.
 
 | What | Result |
 |---|---|
