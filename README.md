@@ -6,8 +6,6 @@ A small board that reads and writes the BTicino / Legrand SCS bus (MyHOME automa
 
 > **Status: revision 1.3, not built yet.** The circuit passes simulation, ERC and DRC, and the receiver was tuned on [measurements](docs/measurements.md) of a real MyHOME automation bus (the video door entry is still to be measured), but no board has been assembled or connected to a bus. If you order it now you are ordering a prototype. Photos of the real board will land here when it arrives.
 
-I'm an electrician, and I wanted to open my door and control a MyHOME installation from my own software without buying a gateway for every house.
-
 ## What it does
 
 * Receives and transmits on the 2 wire bus, either polarity.
