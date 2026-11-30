@@ -16,6 +16,8 @@ A MyHOME automation bus (a friend's house), NI VirtualBench, 10x probe, AC coupl
 
 A 12 ms record of one frame burst (55 pulses) was exported and replayed into the simulation (`sim/replay.py` does it with any capture): all 55 pulses are seen, and still 55 when the signal is scaled to 70 %. Not measured yet: finer edges, the video door entry (idle level, pulses, the video carrier during a call), the bus under load.
 
+The raw exports are in [`captures/`](captures/): `myhome-1.csv` and `myhome-2-auto.csv` (NI VirtualBench, peak detect, AC coupled, 12 ms each). To replay them into the receiver model: `python sim/replay.py docs/captures/myhome-1.csv docs/captures/myhome-2-auto.csv`.
+
 The receiver was adjusted to these numbers (R5, revision 1.3). Devices on this bus also talk by themselves: see [Panels and MyHOME_Suite](myhome.md).
 
 ## Setup (NI VirtualBench or any scope with 10x probes)
