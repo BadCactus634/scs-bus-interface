@@ -61,7 +61,7 @@ Designed by **Stefano Rossi**, [natmus.net](https://natmus.net), [@BadCactus634]
 
 It would not exist without the people who studied this bus first: G. Pagani (guidopic), Michael Stapelberg, r0bb10 and the others listed in [sources](docs/sources.md).
 
-Released under the [MIT licence](LICENSE). Third party material is listed in [THIRD-PARTY.md](THIRD-PARTY.md).
+Free for non commercial use: software under [PolyForm Noncommercial 1.0.0](licenses/PolyForm-Noncommercial-1.0.0.md), hardware, case and documentation under [CC BY-NC-SA 4.0](licenses/CC-BY-NC-SA-4.0.txt), see [LICENSE](LICENSE). Selling it or using it in a commercial product needs the author's written permission. Versions before 18 December 2026 were MIT. Third party material is listed in [THIRD-PARTY.md](THIRD-PARTY.md).
 
 ## In italiano
 

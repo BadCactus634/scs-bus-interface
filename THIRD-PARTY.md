@@ -8,3 +8,5 @@
 | 3D models seen in the renders | not included | KiCad libraries and EasyEDA |
 
 Trademarks belong to their owners. This project is not affiliated with BTicino or Legrand.
+
+The KiCad libraries licence has an exception that lets a design made with them carry its own licence, so the non commercial terms of this project are compatible with the footprints and symbols used.
