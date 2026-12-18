@@ -2,7 +2,7 @@
 
 ## Licence
 
-* 18 December 2026: licence changed from MIT to non commercial (PolyForm Noncommercial 1.0.0 for software, CC BY-NC-SA 4.0 for hardware and documentation). Copies obtained earlier stay under MIT.
+* 18 December 2026: licence changed from MIT to non commercial (PolyForm Noncommercial 1.0.0 for software, CC BY-NC-SA 4.0 for hardware and documentation).
 
 ## 1.3 (not built yet)
 
