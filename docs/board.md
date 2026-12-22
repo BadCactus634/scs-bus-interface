@@ -18,7 +18,7 @@ The inner layers are ground, split by the isolation barrier like the outer ones;
                    side)
 ========================= digital isolator (CA-IS3721LS) =========================
                              RX = GPIO3               TX = GPIO10
-                                        ESP32-C3-MINI-1
+                                     ESP32-C3-WROOM-02U
                       USB-C, UART pads, buttons, LEDs
 ```
 
@@ -50,6 +50,9 @@ What the bus has to give, from `sim/supply.py` (logic side only, the bus side ad
 | WiFi in modem sleep (the ESP-IDF default) | about 10 mA | 18 V |
 | WiFi always listening | about 25 to 30 mA, peaks of 40 | 18 V |
 | the same, plus 50 mA taken from J3 | about 45 mA, peaks of 60 | 22 V |
+| heavy traffic, sending 20 % of the time | about 45 mA, peaks of 50 | 22 V |
+
+These are milliamps at 27 V, not at 3.3 V: the converter trades voltage for current, so 30 mA from the bus are about 95 mA on the 5 V side. The ESP32-C3 takes 82 mA while it receives and up to 345 mA while it sends at full power. Sending lasts milliseconds and the 100 µF capacitor covers it. **The bus alone cannot feed non stop sending**, at any voltage: if the converter drops out the ESP32 restarts. Status messages are far below that; long downloads (a firmware update over WiFi) are the case to watch, so limit their speed or plug in the USB.
 
 At power up it takes up to 250 mA for a few milliseconds. A MyHOME supply gives 600 mA (E49) or 1.2 A (E46ADCN) for the whole system: count this board as one more device and check what is left. On a long line what matters is the voltage where the board is connected; next to the supply, in the panel, it is the highest.
 
@@ -94,11 +97,16 @@ Found while comparing with Edoardo's gateway board (mebb-it/scs-esp32), which ha
 * **TX timing.** Bytes leave about 1060 to 1070 us apart and a frame must not be interrupted. The ESP32-C3 has one core, so send with the RMT peripheral and keep the transmit path out of anything that stalls on flash writes or WiFi; a software loop is not enough.
 * **TX rate.** No more than 5 frames per second on average (the 50 mA PTC F2 is in the transmit path). Read RX before each pulse: if the bus is already low, someone else is sending, so give up and retry after a pause.
 * **Start up.** TX (GPIO10) must stay low while booting and resetting. The 10 k pull-down on the logic side guarantees it, so never drive it high before transmission is enabled.
-* **Power.** Leave WiFi modem sleep on: it cuts the draw from the bus to a third. Measure the current from the bus with WiFi on before relying on the numbers above.
+* **Power.** Leave WiFi modem sleep on: it cuts the draw from the bus to a third. Set the lowest WiFi transmit power that gives a stable link, and do not send in long bursts. Measure the current from the bus with WiFi on before relying on the numbers above.
 
-## WiFi inside a metal panel
+## WiFi antenna
 
-The module's antenna is on the board, and a closed metal panel can block it. The ESP32-C3-MINI-1U-N4 (C2911374, about the same price) has a connector for an external antenna instead and the same pads in the JLCPCB library: change that one line of the parts list, and lead the antenna cable out of the panel. Not tried yet; the case has no hole for the cable.
+The module (ESP32-C3-WROOM-02U) has **no antenna of its own**: it has a U.FL connector, the common first generation one, also sold as IPEX 1 or MHF I. **Connect an antenna before you turn WiFi on.** Two ways:
+
+* **Inside the case**: a small 2.4 GHz stick-on antenna with an IPEX 1 plug. Enough in a plastic panel with the router not far away. Keep it flat on the plastic, away from the board and from the rail.
+* **Outside the panel**: an IPEX 1 to RP-SMA female bulkhead cable, 10 to 15 cm, and a normal 2.4 GHz WiFi antenna (RP-SMA male). Needed in a metal panel. The [case](case.md) has a place for the socket.
+
+RP-SMA is what most WiFi antennas use, while plain SMA is common on other radios: the two screw together but the centre pin does not touch. IPEX 3 and IPEX 4 plugs are smaller and do not fit.
 
 ## Test points
 

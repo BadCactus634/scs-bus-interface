@@ -1,10 +1,10 @@
-"""No-copper areas: isolation barrier and antenna.  usage: cad run board_keepout.py"""
+"""No-copper area: the isolation barrier.  usage: cad run board_keepout.py"""
 from cad import kicad_pcb
 from kicode.board_types import Zone, ZoneType, ZoneConnectionStyle, BoardLayer
 from kicode.geometry import PolygonWithHoles, PolyLine, PolyLineNode
 from kicode.util.units import from_mm
 
-from outline import ANTENNA, BARRIER, BARRIER_HALF, H, sheet
+from outline import BARRIER, BARRIER_HALF, H, sheet
 
 B = "scs-interface.kicad_pcb"
 
@@ -24,8 +24,7 @@ def box(x0, y0, x1, y1):
 
 
 # pads of the isolator reach into the barrier; tracks and vias must not
-AREAS = {"isolation barrier": (*sheet(BARRIER - BARRIER_HALF, 0), *sheet(BARRIER + BARRIER_HALF, H)),
-         "antenna": (*sheet(*ANTENNA[:2]), *sheet(*ANTENNA[2:]))}
+AREAS = {"isolation barrier": (*sheet(BARRIER - BARRIER_HALF, 0), *sheet(BARRIER + BARRIER_HALF, H))}
 
 with kicad_pcb.edit(B) as b:
     have = {z.name for z in b.get_zones()}

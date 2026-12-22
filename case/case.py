@@ -78,6 +78,8 @@ def base():
     # on the top end: the USB opening takes the body of a plug
     usb = at(0, pcb.USB_Y)[1]
     p -= fillet(box(L - 3, usb - 6.2, ZT - 1.9, L + 1, usb + 6.2, ZT + 5.2).edges().filter_by(Axis.X), 2)
+    # place for an RP-SMA socket: a blind hole, drill through the last 0.4 mm if you want the antenna outside
+    p -= Pos(L - WALL + 0.6 - 1, 20.6, ZT + 7) * Rot(0, 90, 0) * Cylinder(3.3, 3.2)
     for i in range(6):                                    # air: cold in at the bottom end, warm out at the top
         y = 8.75 + 3.5 * i
         p -= box(L - 3, y - 0.8, 7, L + 1, y + 0.8, 21)
@@ -152,7 +154,7 @@ def lid():
         p += rod(cx, cy, ZT + 0.15, RIM + 0.5, 5.5) + rod(cx, cy, ZB + 0.3, ZT + 1, pcb.HOLE_D - 0.35)
     cx, cy = at(pcb.BARRIER, 28.4)
     p += box(cx - 1.4, cy - 1.6, ZT + 0.15, cx + 1.4, cy + 1.6, FRONT - 1)
-    p += rod(*at(71.5, 28.5), ZT + 0.15, RIM + 0.5, 4)
+    p += rod(*at(74.4, 28.4), ZT + 0.15, RIM + 0.5, 4)
 
     # light and pin guides
     for name, (x, y) in pcb.LEDS.items():

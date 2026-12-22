@@ -11,11 +11,10 @@ BARRIER = 45.0                  # centre of the isolation barrier
 BARRIER_HALF = 2.05             # no tracks this far from it on both sides (3 mm between pads of U4 and U8)
 HOLES = [(3.6, 3.6), (82.0, 3.6)]
 HOLE_D = 3.2
-ANTENNA = (62.3, 0.0, 79.1, 5.8)  # no copper on any layer
 BUTTONS = {"RESET": (49.6, 15.6), "BOOT": (55.4, 15.6), "USER": (61.2, 15.6)}
 LEDS = {"BUS": (38.6, 22.2), "PWR": (49.6, 22.2), "ACT": (55.4, 22.2), "USR": (61.2, 22.2)}
 BUS_PLUG_Y = 25.4               # centre line of the bus terminal
-USB_Y = 24.6                    # centre line of the USB connector, on the right edge
+USB_Y = 25.1                    # centre line of the USB connector, on the right edge
 
 
 def corners():

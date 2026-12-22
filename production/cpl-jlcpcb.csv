@@ -2,9 +2,9 @@ Designator,Mid X,Mid Y,Layer,Rotation
 C1,107.250mm,-99.250mm,Top,270
 C10,167.000mm,-111.750mm,Bottom,180
 C11,166.500mm,-108.500mm,Bottom,90
-C12,167.250mm,-95.750mm,Bottom,90
-C13,164.250mm,-96.500mm,Bottom,0
-C14,165.000mm,-101.500mm,Bottom,270
+C12,176.500mm,-93.000mm,Bottom,0
+C13,176.750mm,-90.750mm,Bottom,0
+C14,173.000mm,-90.750mm,Bottom,0
 C15,171.200mm,-111.250mm,Bottom,90
 C16,129.000mm,-93.000mm,Top,0
 C17,138.500mm,-93.750mm,Bottom,0
@@ -32,7 +32,7 @@ D8,149.600mm,-110.200mm,Top,90
 D9,155.400mm,-110.200mm,Top,90
 F1,122.250mm,-109.500mm,Top,90
 F2,127.250mm,-112.750mm,Top,180
-J2,180.375mm,-112.600mm,Top,90
+J2,180.375mm,-113.100mm,Top,90
 L1,111.750mm,-104.400mm,Top,90
 L2,118.500mm,-104.250mm,Top,90
 L3,125.750mm,-100.500mm,Top,90
@@ -46,11 +46,11 @@ R13,125.750mm,-107.250mm,Top,90
 R14,150.750mm,-104.000mm,Bottom,0
 R15,180.000mm,-113.000mm,Bottom,90
 R16,176.750mm,-108.250mm,Bottom,90
-R17,162.750mm,-103.000mm,Bottom,90
+R17,173.000mm,-92.750mm,Bottom,180
 R18,156.750mm,-104.000mm,Bottom,270
-R19,174.250mm,-104.750mm,Bottom,90
+R19,164.250mm,-98.500mm,Bottom,180
 R2,118.500mm,-104.500mm,Bottom,90
-R20,164.250mm,-98.500mm,Bottom,180
+R20,174.250mm,-104.750mm,Bottom,90
 R21,150.000mm,-108.500mm,Bottom,270
 R22,161.750mm,-108.500mm,Bottom,0
 R25,168.000mm,-104.750mm,Bottom,0
@@ -71,6 +71,6 @@ U2,127.750mm,-110.250mm,Bottom,270
 U3,131.750mm,-97.250mm,Bottom,0
 U4,145.000mm,-105.000mm,Bottom,270
 U5,174.300mm,-111.600mm,Bottom,270
-U6,169.500mm,-109.500mm,Top,180
-U7,171.000mm,-99.000mm,Top,0
+U6,169.500mm,-111.750mm,Top,180
+U7,171.120mm,-98.000mm,Top,270
 U8,146.270mm,-91.500mm,Top,0

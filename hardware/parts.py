@@ -133,14 +133,13 @@ part(U, "U6", "Regulator_Linear:AMS1117-3.3", "Package_TO_SOT_SMD:SOT-223-3_TabP
 c(U, "C11", "10uF", "+3V3", "GND")
 
 M = "7 ESP32-C3"
-module = {str(n): "GND" for n in [1, 2, 11, 14] + list(range(36, 54))}
-module.update({str(n): None for n in (4, 7, 9, 10, 15, 17, 24, 25, 28, 29, 32, 33, 34, 35)})
-module.update({"3": "+3V3", "8": "EN", "5": "IO2", "6": "RX_SCS", "16": "TX_SCS",
-               "18": "LED_ACT", "12": None, "13": "USER_BTN", "19": "LED_USER", "20": None,
-               "21": None, "22": "IO8", "23": "BOOT", "26": "UDM", "27": "UDP",
-               "30": "PI_TO_ESP", "31": "ESP_TO_PI"})
-part(M, "U7", "lcsc:ESP32-C3-MINI-1-N4", "lcsc:WIFIM-SMD_ESP32-C3-MINI-1",
-     "ESP32-C3-MINI-1-N4", "C2838502", module)
+module = {str(n): "GND" for n in [9] + list(range(19, 28))}
+module.update({"1": "+3V3", "2": "EN", "3": "LED_ACT", "4": "LED_USER", "5": None, "6": None, "7": "IO8", "8": "BOOT",
+               "10": "TX_SCS", "11": "PI_TO_ESP", "12": "ESP_TO_PI", "13": "UDM", "14": "UDP", "15": "RX_SCS",
+               "16": "IO2", "17": "USER_BTN", "18": None})
+# the version with a connector for the antenna, first generation (U.FL, MHF I, "IPEX 1"): the cables sold everywhere
+part(M, "U7", "lcsc:ESP32-C3-WROOM-02U-N4", "lcsc:WIFI-SMD_ESP32-C3-WROOM-02U",
+     "ESP32-C3-WROOM-02U-N4", "C2926676", module)
 c(M, "C12", "10uF", "+3V3", "GND")
 c(M, "C13", "100nF", "+3V3", "GND")
 r(M, "R17", "10k", "+3V3", "EN")

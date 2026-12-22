@@ -39,6 +39,7 @@ LABELS = [
     ("RX", 59.26, 26.5, 0.9, "middle", 400, 0.02),
     ("5V 3V3", 61.6, 28.3, 0.9, "start", 400, 0.02),      # what the bus can spare for something on the header
     ("MAX 50mA", 61.6, 29.8, 0.9, "start", 400, 0.02),
+    ("ANT", 81.6, 11.2, 1.1, "middle", 600, 0.08),
     ("USB", 82.0, 18.7, 1.1, "middle", 600, 0.08),
     # test points: for whoever debugs the board
     ("REF", 31.4, 18.0, 1.0, "start", 400, 0.03),
@@ -49,8 +50,8 @@ LABELS = [
 
 # Back side: x is where the text sits on the board, it is mirrored when written.
 BACK = [
-    ("SCS INTERFACE", 70.6, 3.0, 1.5, "middle", 600, 0.05),
-    ("REV 2.1", 70.6, 5.2, 1.1, "middle", 400, 0.15),
+    ("SCS INTERFACE", 76.3, 10.4, 1.5, "middle", 600, 0.05),
+    ("REV 2.2", 76.3, 12.6, 1.1, "middle", 400, 0.15),
     ("DESIGNED BY", 15.6, 2.0, 0.9, "middle", 400, 0.1),
     ("STEFANO ROSSI", 15.6, 4.0, 1.3, "middle", 600, 0.05),
     ("ISOLATED WIFI BLE", 55.0, 24.6, 1.0, "middle", 400, 0.05),

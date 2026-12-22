@@ -4,7 +4,17 @@
 
 * 18 December 2026: licence changed from MIT to non commercial (PolyForm Noncommercial 1.0.0 for software, CC BY-NC-SA 4.0 for hardware and documentation).
 
-## 2.1 (not built yet)
+## 2.2 (not built yet)
+
+The bus front end is unchanged.
+
+* The WiFi module is now the ESP32-C3-WROOM-02U: same chip and same GPIOs, but with a U.FL connector instead of the
+  printed antenna. An antenna, inside the case or outside the panel, is now always needed.
+* Placement around the module, routing and USB position redone.
+* Case: a blind hole for an RP-SMA socket next to the USB opening.
+* `sim/supply.py` also checks heavy WiFi traffic: it needs a bus of at least 22 V.
+
+## 2.1 (never built)
 
 The bus front end (input, receiver, transmitter, isolator) is unchanged.
 

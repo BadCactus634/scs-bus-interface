@@ -8,7 +8,7 @@ from outline import sheet
 
 DIA, GAP = 0.6, 0.35
 HOLES = [sheet(*h) for h in outline.HOLES]
-ANTENNA = (*sheet(outline.ANTENNA[0] - 0.4, 0), *sheet(outline.ANTENNA[2] + 0.4, outline.ANTENNA[3] + 0.4))
+PEGS = [sheet(79.35, outline.USB_Y - 2.89), sheet(79.35, outline.USB_Y + 2.89)]     # locating pegs of the USB connector
 NOTCH = (*sheet(0, outline.NOTCH_Y - 0.9), *sheet(outline.NOTCH_X + 0.9, outline.H))
 
 
@@ -20,7 +20,7 @@ def near_segment(p, a, b):
 
 def free(board, p, taken, gap=GAP):
     reach = DIA / 2 + gap
-    if any(math.dist(p, h) < 2.6 for h in HOLES) or inside_box(p, ANTENNA) or inside_box(p, NOTCH):
+    if any(math.dist(p, h) < 2.6 for h in HOLES) or any(math.dist(p, h) < 0.95 for h in PEGS) or inside_box(p, NOTCH):
         return False
     for pad in board.pads:
         ring = pad.polygon

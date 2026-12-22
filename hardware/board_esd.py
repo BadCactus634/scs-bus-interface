@@ -13,7 +13,7 @@ from kicode.util.units import from_mm
 from board_stitch_rules import free
 
 B = "scs-interface.kicad_pcb"
-PADS = [("U5", "2")]
+PADS = [("U5", "2"), ("C15", "2")]     # and its capacitor, which the tracks around would wall in
 NEAR = 2.0                      # mm, the via must be closer than this
 
 board = kicad_pcb.read(B)

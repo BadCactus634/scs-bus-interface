@@ -2,19 +2,23 @@
 
 usage: python supply.py
 
-The converter is a constant power load (75 % efficient when lightly loaded, off under 8.5 V). The radio sends a
-2 ms burst every 100 ms on top of its average current. Currents are at 5 V, from the ESP32-C3 data sheet.
+The converter is a constant power load (75 % efficient when lightly loaded, off under 8.5 V). The radio sends
+short bursts on top of its average current. Currents are at 5 V, from the ESP32-C3 data sheet.
 """
 import sys
 
 R27, L4, L4_DCR, C, LINE = 47, 10e-3, 46.7, 88e-6, 10
 BURST, EFFICIENCY, DT = 335, 0.75, 5e-6
-LOADS = {"modem sleep": 35, "always listening": 95, "always listening, 50 mA on J3": 145}
+# average current without bursts, burst length and period in ms
+LOADS = {"modem sleep": (35, 2, 100), "always listening": (95, 2, 100), "always listening, 50 mA on J3": (145, 2, 100),
+         "heavy traffic, sending 20 % of the time": (95, 2, 10)}
 # lowest bus voltage each load has to work at
-REQUIRED = {"modem sleep": 18, "always listening": 18, "always listening, 50 mA on J3": 22}
+REQUIRED = {"modem sleep": 18, "always listening": 18, "always listening, 50 mA on J3": 22,
+            "heavy traffic, sending 20 % of the time": 22}
 
 
-def run(volts, average, seconds=0.8):
+def run(volts, load, seconds=0.6):
+    average, length, period = load
     i = v = heat = 0.0
     on, resets, lowest, start, peak, n = False, 0, 99.0, 0.0, 0.0, 0
     for step in range(int(seconds / DT)):
@@ -23,7 +27,7 @@ def run(volts, average, seconds=0.8):
             on = True
         elif on and v < 8.5:
             on, resets = False, resets + 1
-        burst = t > 0.15 and t % 0.1 < 0.002
+        burst = t > 0.15 and t * 1e3 % period < length
         power = (average + (BURST - 95 if burst else 0)) * 5e-3 / EFFICIENCY if on else 0
         i = max(0.0, i + DT / L4 * (volts - 0.4 - v - i * (R27 + L4_DCR + LINE)))
         v += DT / C * (i - power / max(v, 5))

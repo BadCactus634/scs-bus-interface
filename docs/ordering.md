@@ -1,6 +1,6 @@
 # Ordering from JLCPCB
 
-Revision 2.1 has not been built yet: the first order is a prototype run. Five bare boards is the minimum, of which
+Revision 2.2 has not been built yet: the first order is a prototype run. Five bare boards is the minimum, of which
 only two need to be assembled.
 
 If the board is going on a video door entry system, [measure it](measurements.md) before ordering: the result can
@@ -37,6 +37,10 @@ as a pair. Take the **right angle (90 degrees)** socket, not the straight one (L
 plug C440880). Solder the two pins of the socket into J1 with its mouth towards the board edge; the
 plug is the part you screw the two wires into. 3.81 mm terminals look the same and do not fit.
 
+**A WiFi antenna**: the board does not work over WiFi without one. Either a 2.4 GHz stick-on antenna with an
+IPEX 1 (U.FL) plug, inside the case, or an IPEX 1 to RP-SMA female bulkhead cable plus an RP-SMA male 2.4 GHz antenna,
+outside the panel. See [WiFi antenna](board.md#wifi-antenna).
+
 ## What the price is made of
 
 Estimate for 5 boards, not a quote (late 2026). Most of it is fixed:
@@ -59,7 +63,7 @@ Print `case/case-base.stl` and `case/case-lid.stl` yourself (PETG or ASA), or or
 
 ## Bring up
 
-1. USB only: PWR LED on, the ESP32 shows up as a serial port.
+1. Antenna connected, USB only: PWR LED on, the ESP32 shows up as a serial port.
 2. Bus side only, from a 27 V supply limited to 50 mA: BUS ON LED, about 30 mA in total, 5 V on the converter output.
 3. Pull the bus down briefly through 100 to 470 Ω and watch `CMP` and GPIO3.
 4. On the real bus: decode telegrams, then check picture and audio on a video system with the board plugged and unplugged.

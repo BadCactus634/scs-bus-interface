@@ -44,7 +44,7 @@ VIEWS = {
 
 # footprint on the board -> (LCSC code of the model, nudge in the model's own x, y)
 PARTS = {
-    "lcsc:WIFIM-SMD_ESP32-C3-MINI-1": ("C2838502", 0, 2.7),
+    "lcsc:WIFI-SMD_ESP32-C3-WROOM-02U": ("C2926676", 0, 0),
     "lcsc:MBS_L4.7-W3.8-P2.40-LS7.0-TL": ("C2488", 0, 0),
     "lcsc:CONN-TH_2P-P5.08_KF2EDGR-5.08-2P": ("C441204", -2.4, -1.4),
     "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A": ("C318884", 0, 0),
