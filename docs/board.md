@@ -74,6 +74,16 @@
 | 18, 19 | USB |
 | 20, 21 | UART header RXD, TXD |
 
+## Notes for the firmware
+
+Found while comparing with Edoardo's gateway board (mebb-it/scs-esp32), which has the same front end.
+
+* **Bus absent.** The isolator is the "L" version: with the bus side unpowered RX stays low. Treat RX low for more than 1 s as "bus absent" and RX high for more than 1 s as "bus back", not as traffic.
+* **TX timing.** Bytes leave about 1060 to 1070 us apart and a frame must not be interrupted. The ESP32-C3 has one core, so send with the RMT peripheral and keep the transmit path out of anything that stalls on flash writes or WiFi; a software loop is not enough.
+* **TX rate.** No more than 5 frames per second on average (the 50 mA PTC F2 is in the transmit path). Read RX before each pulse: if the bus is already low, someone else is sending, so give up and retry after a pause.
+* **Start up.** TX (GPIO10) must stay low while booting and resetting. The 10 k pull-down on the logic side guarantees it, so never drive it high before transmission is enabled.
+* **Power.** The converter behind the 100 ohm series resistor can pass about 1.8 W from the bus. The average draw of the ESP32-C3 with WiFi is well under that, but measure the current from the bus with WiFi on before relying on it.
+
 ## Test points
 
 `V+` rectified bus, `0V` bus side ground, `SIG` and `REF` comparator inputs, `CMP` comparator output, `GATE` MOSFET gate, `3V3` and `GND` on the logic side. Do not clip an earthed oscilloscope ground to both sides at once: you would remove the isolation.
