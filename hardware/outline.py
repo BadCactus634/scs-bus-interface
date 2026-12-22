@@ -14,6 +14,7 @@ HOLE_D = 3.2
 BUTTONS = {"RESET": (49.6, 15.6), "BOOT": (55.4, 15.6), "USER": (61.2, 15.6)}
 LEDS = {"BUS": (38.6, 22.2), "PWR": (49.6, 22.2), "ACT": (55.4, 22.2), "USR": (61.2, 22.2)}
 BUS_PLUG_Y = 25.4               # centre line of the bus terminal
+CUT = (36.0, 12.4)              # JP1, cut to stop feeding the logic side from the bus
 USB_Y = 25.1                    # centre line of the USB connector, on the right edge
 
 

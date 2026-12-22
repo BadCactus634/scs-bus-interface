@@ -1,10 +1,13 @@
 """Silkscreen: labels as filled outlines on both sides, the A8 waveform and the isolation line.
 
 usage: python silkscreen.py     (needs fontTools; run after the board is routed)
+       python silkscreen.py --boxes   (before: writes where the texts are to tmp/silk.json)
 The font is Bahnschrift, shipped with Windows; set SILK_FONT to use another one.
 """
+import json
 import os
 import re
+import sys
 import uuid
 from pathlib import Path
 
@@ -19,47 +22,50 @@ BOARD = HERE / "scs-interface.kicad_pcb"
 FONT = os.environ.get("SILK_FONT", "C:/Windows/Fonts/bahnschrift.ttf")
 TAG = "51150000"  # first group of every uuid made here, so a second run replaces them
 
-# text, x, y (baseline centre or start, in the frame of outline.py), cap height mm, anchor, weight, tracking
+# text, x, y (baseline centre or start, in the frame of outline.py), cap height mm, anchor, weight, tracking, width
+# JLCPCB prints letters from 1 mm high with strokes from 0.15 mm: layout_checks.py verifies it
 LABELS = [
     ("SCS INTERFACE", 22.6, 29.9, 1.9, "start", 700, 0.05),
-    ("SCS BUS", 14.2, 19.95, 1.1, "start", 600, 0.06),
-    ("BUS", 43.4, 11.6, 1.1, "end", 600, 0.1),
-    ("LOGIC", 46.6, 11.5, 1.1, "start", 600, 0.08),
-    ("RESET", 49.6, 20.5, 1.0, "middle", 400, 0.06),
-    ("BOOT", 55.4, 20.5, 1.0, "middle", 400, 0.06),
-    ("USER", 61.2, 20.5, 1.0, "middle", 400, 0.06),
-    ("BUS ON", 39.0, 20.4, 1.0, "middle", 400, 0.05),
-    ("PWR", 49.6, 24.9, 1.0, "middle", 400, 0.06),
-    ("ACT", 55.4, 24.9, 1.0, "middle", 400, 0.06),
-    ("USR", 61.2, 24.9, 1.0, "middle", 400, 0.06),
-    ("5V", 49.10, 26.5, 0.9, "middle", 400, 0.02),
-    ("3V3", 51.64, 26.5, 0.9, "middle", 400, 0.02),
-    ("GND", 54.18, 26.5, 0.9, "middle", 400, 0.02),
-    ("TX", 56.72, 26.5, 0.9, "middle", 400, 0.02),
-    ("RX", 59.26, 26.5, 0.9, "middle", 400, 0.02),
-    ("5V 3V3", 61.6, 28.3, 0.9, "start", 400, 0.02),      # what the bus can spare for something on the header
-    ("MAX 50mA", 61.6, 29.8, 0.9, "start", 400, 0.02),
+    ("SCS BUS", 14.2, 19.9, 1.0, "start", 600, 0.06),
+    ("BUS", 43.4, 11.75, 1.0, "end", 600, 0.1),
+    ("LOGIC", 46.6, 11.75, 1.0, "start", 600, 0.08),
+    ("RESET", 49.6, 20.3, 1.0, "middle", 500, 0.06),
+    ("BOOT", 55.4, 20.3, 1.0, "middle", 500, 0.06),
+    ("USER", 61.2, 20.3, 1.0, "middle", 500, 0.06),
+    ("BUS ON", 39.0, 20.4, 1.0, "middle", 500, 0.05),
+    ("PWR", 49.6, 24.9, 1.0, "middle", 500, 0.06),
+    ("ACT", 55.4, 24.9, 1.0, "middle", 500, 0.06),
+    ("USR", 61.2, 24.9, 1.0, "middle", 500, 0.06),
+    ("5V", 49.10, 26.6, 1.0, "middle", 650, 0.04, 75),
+    ("3V3", 51.64, 26.6, 1.0, "middle", 650, 0.04, 75),
+    ("GND", 54.18, 26.6, 1.0, "middle", 650, 0.04, 75),
+    ("TX", 56.72, 26.6, 1.0, "middle", 650, 0.04, 75),
+    ("RX", 59.26, 26.6, 1.0, "middle", 650, 0.04, 75),
+    ("5V 3V3", 61.6, 28.2, 1.0, "start", 500, 0.02),      # what the bus can spare for something on the header
+    ("MAX 50mA", 61.6, 29.8, 1.0, "start", 500, 0.02),
     ("ANT", 81.6, 11.2, 1.1, "middle", 600, 0.08),
     ("USB", 82.0, 18.7, 1.1, "middle", 600, 0.08),
+    ("CUT = USB", 36.0, 15.2, 1.0, "middle", 500, 0.05),   # JP1
+    ("POWER ONLY", 36.0, 16.7, 1.0, "middle", 500, 0.05),
     # test points: for whoever debugs the board
-    ("REF", 31.4, 18.0, 1.0, "start", 400, 0.03),
-    ("CMP", 31.7, 20.6, 1.0, "end", 400, 0.03),
-    ("SIG", 33.1, 23.9, 1.0, "start", 400, 0.03),
-    ("0V", 37.5, 25.7, 1.0, "start", 400, 0.03),
+    ("REF", 31.4, 18.2, 1.0, "start", 500, 0.03),
+    ("CMP", 31.7, 20.6, 1.0, "end", 500, 0.03),
+    ("SIG", 33.1, 23.9, 1.0, "start", 500, 0.03),
+    ("0V", 37.5, 25.7, 1.0, "start", 500, 0.03),
 ]
 
 # Back side: x is where the text sits on the board, it is mirrored when written.
 BACK = [
-    ("SCS INTERFACE", 76.3, 10.4, 1.5, "middle", 600, 0.05),
-    ("REV 2.2", 76.3, 12.6, 1.1, "middle", 400, 0.15),
-    ("DESIGNED BY", 15.6, 2.0, 0.9, "middle", 400, 0.1),
+    ("SCS INTERFACE", 76.3, 10.75, 1.5, "middle", 600, 0.05),
+    ("REV 2.3", 76.3, 12.95, 1.1, "middle", 500, 0.15),
+    ("DESIGNED BY", 15.6, 2.0, 1.0, "middle", 500, 0.08),
     ("STEFANO ROSSI", 15.6, 4.0, 1.3, "middle", 600, 0.05),
-    ("ISOLATED WIFI BLE", 55.0, 24.6, 1.0, "middle", 400, 0.05),
-    ("BUS OR USB POWER", 55.0, 26.2, 1.0, "middle", 400, 0.05),
-    ("V+", 14.75, 20.9, 1.0, "middle", 400, 0.03),
-    ("GATE", 24.7, 5.6, 1.0, "middle", 400, 0.03),
-    ("GND", 58.4, 4.8, 1.0, "middle", 400, 0.03),
-    ("3V3", 58.6, 22.1, 1.0, "middle", 400, 0.03),
+    ("ISOLATED WIFI BLE", 55.0, 24.6, 1.0, "middle", 500, 0.05),
+    ("BUS OR USB POWER", 55.0, 26.2, 1.0, "middle", 500, 0.05),
+    ("V+", 14.75, 20.9, 1.0, "middle", 500, 0.03),
+    ("GATE", 24.7, 5.6, 1.0, "middle", 500, 0.03),
+    ("GND", 58.4, 4.8, 1.0, "middle", 500, 0.03),
+    ("3V3", 58.6, 22.1, 1.0, "middle", 500, 0.03),
 ]
 MIRROR = 2 * X0 + W  # x on the sheet = MIRROR - x as seen from the back
 
@@ -137,17 +143,17 @@ def solid(contours):
 fonts = {}
 
 
-def font(weight):
-    if weight not in fonts:
+def font(weight, wide=100):
+    if (weight, wide) not in fonts:
         f = TTFont(FONT)
         if "fvar" in f:
-            f = instantiateVariableFont(f, {"wght": weight, "wdth": 100})
-        fonts[weight] = f
-    return fonts[weight]
+            f = instantiateVariableFont(f, {"wght": weight, "wdth": wide})
+        fonts[weight, wide] = f
+    return fonts[weight, wide]
 
 
-def text(label, x, y, cap, anchor, weight, tracking):
-    f = font(weight)
+def text(label, x, y, cap, anchor, weight, tracking, wide=100):
+    f = font(weight, wide)
     glyphs, cmap = f.getGlyphSet(), f.getBestCmap()
     scale = cap / f["OS/2"].sCapHeight
     track = tracking * f["OS/2"].sCapHeight
@@ -198,6 +204,21 @@ def waveform(x, y, bit, height, layer):
             for a, b in zip(points, points[1:]) if a != b]
 
 
+def boxes():
+    """Where every text is, for the checks and for the stitching vias."""
+    out = []
+    for side, labels in (("top", LABELS), ("bottom", BACK)):
+        for label, x, y, *style in labels:
+            points = [p for shape in text(label, *sheet(x, y), *style) for p in shape]
+            bar = [p[0] for shape in text("I", 0, 0, *style) for p in shape]
+            # centred texts only on the back, so mirroring them does not move the box
+            assert side == "top" or style[1] == "middle"
+            out.append({"text": label, "side": side, "cap": style[0], "stroke": max(bar) - min(bar),
+                        "box": [f(p[i] for p in points) for f in (min, max) for i in (0, 1)]})
+    (HERE / "tmp").mkdir(exist_ok=True)
+    (HERE / "tmp" / "silk.json").write_text(json.dumps(out))
+
+
 def main():
     board = BOARD.read_text(encoding="utf-8")
     # drop what an earlier run added
@@ -226,4 +247,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    boxes() if "--boxes" in sys.argv else main()

@@ -41,7 +41,9 @@ The inner layers are ground, split by the isolation barrier like the outer ones;
 
 **Transmitter.** The signal is AC coupled (1 nF, 100 k) into a Schmitt buffer, so a pulse can only last so long. The MOSFET pulls the bus through a 50 mA PTC (F2), 82 Ω (2 W) and 10 µH. The AC coupling protects against a stuck output; the PTC protects against a shorted MOSFET or firmware that keeps sending pulses forever (it opens in under 5 s in every simulated case, where a plain 100 Ω resistor would burn).
 
-**Supply.** The bus side runs from the bus through a linear regulator. The logic side gets 5 V from USB or from an isolated 6 W converter that is always fed by the bus (10 mH, 47 Ω and 100 µF keep its switching noise off the bus); the two 5 V sources are joined with diodes, so either one is enough. Bus power is always on: a bus is wired to the board anyway. **Check the video with the board connected.**
+**Supply.** The bus side runs from the bus through a linear regulator. The logic side gets 5 V from USB or from an isolated 6 W converter that is always fed by the bus (10 mH, 47 Ω and 100 µF keep its switching noise off the bus); the two 5 V sources are joined with diodes, so either one is enough. Bus power is on unless you cut JP1. **Check the video with the board connected.**
+
+**Not taking power from the bus.** Cut the thin copper bridge between the two pads of JP1 (`CUT = USB POWER ONLY` on the board) and the converter is off the bus: the logic side then needs the USB. Do it if the converter disturbs the video, or if the bus is shared and you do not want to load it. The bus side still takes a few milliamps. A drop of solder on JP1 puts it back.
 
 What the bus has to give, from `sim/supply.py` (logic side only, the bus side adds less than 10 mA):
 
@@ -62,7 +64,7 @@ At power up it takes up to 250 mA for a few milliseconds. A MyHOME supply gives 
 
 | Name | What |
 |---|---|
-| SCS BUS | pluggable terminal, 5.08 mm (2EDG family). Right angle socket (C441204, you solder it) and plug (C440880), bought separately |
+| SCS BUS | pluggable terminal, 5.08 mm (2EDG family). Right angle (90 degrees) socket and its plug, bought as a pair, you solder the socket |
 | USB | power, programming and serial, all through the ESP32-C3's native USB (hold BOOT, press RESET, flash). No header is needed to program it |
 | UART (J3) | five bare holes, 2.54 mm: 5V, 3V3, GND, TX (from the board), RX (into the board). 3.3 V logic. For a Raspberry Pi or another microcontroller: solder a header if you need one |
 | RESET, BOOT, USER | EN, GPIO9, GPIO1 |

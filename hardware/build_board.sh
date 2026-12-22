@@ -3,6 +3,8 @@
 set -e
 cd "$(dirname "$0")"
 rm -f scs-interface.kicad_pcb
+mkdir -p tmp
+python silkscreen.py --boxes
 for step in board_import board_place board_keepout board_esd board_route board_zones board_stitch board_islands; do
     echo "== $step"
     cad run $step.py | grep -E "NOT|FAIL|warnings:|vias|OK:|no room" || true

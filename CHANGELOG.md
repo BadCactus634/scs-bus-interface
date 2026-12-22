@@ -4,7 +4,16 @@
 
 * 18 December 2026: licence changed from MIT to non commercial (PolyForm Noncommercial 1.0.0 for software, CC BY-NC-SA 4.0 for hardware and documentation).
 
-## 2.2 (not built yet)
+## 2.3 (not built yet)
+
+The bus front end is unchanged.
+
+* JP1: cut it and the board takes no supply for the logic side from the bus, only from the USB. No copper under the cut on the next layer.
+* Silkscreen: letters at least 1 mm high with strokes of 0.15 mm, as JLCPCB asks; no holes through the texts any more. `layout_checks.py` now
+  checks size, pads, holes, parts and other texts.
+* Case: the lid was in the way of the hook of the bus plug, so the plug could not go in. Fixed, and the check now uses the real shape of the plug.
+
+## 2.2 (never built)
 
 The bus front end is unchanged.
 

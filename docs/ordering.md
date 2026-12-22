@@ -1,6 +1,6 @@
 # Ordering from JLCPCB
 
-Revision 2.2 has not been built yet: the first order is a prototype run. Five bare boards is the minimum, of which
+Revision 2.3 has not been built yet: the first order is a prototype run. Five bare boards is the minimum, of which
 only two need to be assembled.
 
 If the board is going on a video door entry system, [measure it](measurements.md) before ordering: the result can
@@ -34,7 +34,7 @@ still change the hardware.
 
 The bus terminal, socket and plug: 2 poles, 5.08 mm pitch, the very common 2EDG family, usually sold
 as a pair. Take the **right angle (90 degrees)** socket, not the straight one (LCSC: socket C441204,
-plug C440880). Solder the two pins of the socket into J1 with its mouth towards the board edge; the
+plug C440880, about 0.20 USD for the two; pairs sold online are the same thing). Solder the two pins of the socket into J1 with its mouth towards the board edge; the
 plug is the part you screw the two wires into. 3.81 mm terminals look the same and do not fit.
 
 **A WiFi antenna**: the board does not work over WiFi without one. Either a 2.4 GHz stick-on antenna with an

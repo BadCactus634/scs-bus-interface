@@ -25,6 +25,6 @@ Both STL files are already the right way up. PETG or ASA (not PLA: the case gets
 
 Checked in CAD (`python case.py board.step`, with the board exported by `hardware/render.py`): case, board with its parts, plug and rail do not touch; the latch has 2 mm of travel and needs 1.5. By calculation the latch strains about 1.5 % at full travel.
 
-**Not printed yet**, so the fit of the lid, the latch on a rail and the flush plug are to be tried. Plug and socket come from the manufacturer's drawings (KF2EDGK-5.08-2P and KF2EDGR-5.08-2P); how high the plug sits in the socket is not on them, and other brands may differ: compare yours before printing.
+**Not printed yet**, so the fit of the lid, the latch on a rail and the flush plug are to be tried. Plug and socket come from the manufacturer's drawings (KF2EDGK-5.08-2P and KF2EDGR-5.08-2P); the unbranded 2EDG 5.08 pairs sold online are within 0.2 mm of them. How high the plug sits in the socket is not on the drawings: it was worked out by fitting one side view into the other. The lid leaves room for the hook on top of the plug, also while it bends.
 
 The room for the RP-SMA socket and its cable was checked on the drawing only, not with a real one.

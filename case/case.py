@@ -27,9 +27,10 @@ ZT = 28.0                               # components face of the board
 ZB = ZT - pcb.T
 RAIL = (27.5, 62.5)                     # TH35 rail, flanges 1 to 1.5 mm thick
 
-# bus plug KF2EDGK-5.08-2P in its socket, from the Kefa drawings: 10.16 wide, 15.10 high, 10.2 out of the socket
+# bus plug KF2EDGK-5.08-2P in its socket KF2EDGR-5.08-2P, see plug()
 PLUG_X, PLUG_Y = BX + pcb.NOTCH_X, WIDE - BY - pcb.BUS_PLUG_Y
-PLUG = (PLUG_X - 10.2, PLUG_Y - 5.08, ZT + 0.1, PLUG_X, PLUG_Y + 5.08, ZT + 15.25)
+HOOK_TOP = 10.7                         # above the board: the hook of the plug, that goes over the socket
+HOOK_ROOM = 11.8                        # and what it needs while it climbs over the lip of the socket
 POCKET_FLOOR, POCKET_Y, POCKET_WALL = ZT - 0.8, 13.1, 1.4
 POCKET_X = PLUG_X - 0.3
 
@@ -51,6 +52,21 @@ def rounded(x0, x1, z0, z1, r=2.0):
     """Block over the full width with rounded upright edges."""
     b = box(x0, 0, z0, x1, WIDE, z1)
     return fillet(b.edges().filter_by(Axis.Z), r)
+
+
+def plug(lift=0.0):
+    """The plug in place, as on the drawings (KF2EDGK-5.08 and the no name 2EDG ones, 0.2 mm apart); lift is how far the hook is bent up.
+
+    10.16 wide, body 15.2 high and 9.2 long, 18.9 with the part inside the socket. The drawings do not show the
+    two parts together: the height over the board (0.2 mm) comes from fitting one side view into the other.
+    """
+    z, x1 = ZT + 0.2, PLUG_X - 0.3
+    x0, y0, y1 = x1 - 9.7, PLUG_Y - 5.08, PLUG_Y + 5.08
+    p = box(x0 + 0.5, y0, z, x1, y1, z + 15.2) + box(x0, y0 + 0.5, z + 1, x1 - 5, y1 - 0.5, z + 12)
+    for y in (PLUG_Y - 2.54, PLUG_Y + 2.54):
+        p -= box(x0 - 1, y - 1.9, z + 2.6, x0 + 6, y + 1.9, z + 7)      # wire
+        p -= rod(x0 + 5.1, y, z + 12, z + 16, 4)                        # screw
+    return p + box(x1 - 1, PLUG_Y - 3.5, ZT + 7.9 + lift, x1 + 5.2, PLUG_Y + 3.5, ZT + HOOK_TOP + lift)
 
 
 # snap bumps of the lid, X centre and side; the long side walls bend, there is no hook to break
@@ -133,8 +149,8 @@ def lid():
     p += chamfer(head.faces().sort_by(Axis.Z)[-1].edges(), 0.8)
     p -= box(HEAD[0] + WALL, WALL, 0, HEAD[1] - WALL, WIDE - WALL, FRONT - LID)
     p -= box(-1, -1, 0, POCKET_X + 0.5, POCKET_Y + POCKET_WALL + 0.2, 60)
-    # closes the gap above the bus socket (8.4 mm high)
-    p += box(POCKET_X + 0.7, WALL + 0.2, ZT + 8.9, POCKET_X + 1.9, POCKET_Y + POCKET_WALL, RIM + 0.5)
+    # closes the gap above the bus socket, but for the hook of the plug
+    p += box(POCKET_X + 0.7, WALL + 0.2, ZT + HOOK_ROOM, POCKET_X + 1.9, POCKET_Y + POCKET_WALL, RIM + 0.5)
 
     # lip and bumps
     gap = 0.15
@@ -147,6 +163,7 @@ def lid():
                            (y, RIM - 1.35), close=True)
         bump = extrude(Plane.YZ * make_face(profile), 3, both=True)
         p += Pos(x, 0, 0) * bump
+    p -= box(POCKET_X, PLUG_Y - 5.2, ZT, PLUG_X + 5.2, POCKET_Y, ZT + HOOK_ROOM)     # the lip near the hook
 
     # what holds the board down: two pins through its holes, two posts
     for x, y in pcb.HOLES:
@@ -178,7 +195,7 @@ def check(parts, board_file):
     solids = [Pos(BX, BY, ZB - low) * s for s in board.solids()]
     rail = box(RAIL[0], -5, -1, RAIL[0] + 5, 40, 0) + box(RAIL[1] - 5, -5, -1, RAIL[1], 40, 0)
     rail += box(RAIL[0] + 4, -5, -7.5, RAIL[0] + 5, 40, 0) + box(RAIL[1] - 5, -5, -7.5, RAIL[1] - 4, 40, 0)
-    things = {"plug": [box(*PLUG)], "rail": [rail], "board": solids}
+    things = {"plug": [plug()], "plug, hook up": [plug(0.9)], "rail": [rail], "board": solids}
     bad = 0
     for name, part in parts.items():
         for what, group in things.items():

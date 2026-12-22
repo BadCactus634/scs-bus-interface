@@ -176,8 +176,11 @@ for n in range(1, 3):
          "M3", "", {})
 
 P = "9 Power from the bus (isolated)"
+# closed as made; cut it and the converter takes nothing from the bus, the logic side then needs USB
+part(P, "JP1", "Jumper:SolderJumper_2_Bridged", "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm",
+     "bus power", "", {"1": "VBUS", "2": "PWR_IN"})
 part(P, "D12", "Device:D_Schottky", "Diode_SMD:D_SMA", "SS34", "C8678",
-     {"2": "VBUS", "1": "PWR_D"})
+     {"2": "PWR_IN", "1": "PWR_D"})
 # 47 ohm, not 100: with 100 the supply collapses at 20 V when the radio is always listening (sim/supply.py)
 part(P, "R27", "Device:R", "Resistor_SMD:R_1206_3216Metric", "47 0.75W", "C3008836",
      {"1": "PWR_D", "2": "PWR_L"})

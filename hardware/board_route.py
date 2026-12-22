@@ -7,7 +7,7 @@ B = "scs-interface.kicad_pcb"
 PLAN = [
     "CC2", "PI_TO_ESP", "UDP_J", "USB_5V", "UDM_J", "TX_SCS", "IO8", "+3V3", "BOOT", "UDM", "ESP_TO_PI",
     "RX_SCS", "LED_ACT", "CC1", "UDP", "BUF_OUT", "IO2", "GATE", "OS", "CMP_OUT", "SIG", "REF", "TX_B", "BUS_A",
-    "PTC_OUT", "AC2", "TX_PTC", "3V3B", "VBUS", "USER_BTN", "AC1", "BUS_B", "SUP_D", "SUP_IN", "DRAIN",
+    "PTC_OUT", "AC2", "TX_PTC", "3V3B", "VBUS", "USER_BTN", "AC1", "BUS_B", "SUP_D", "SUP_IN", "DRAIN", "PWR_IN",
     "LED_USER", "TX_L", "LED3_A", "EN", "LED1_A", "LED2_A", "PWR_D", "PWR_L", "LED4_A", "CONV_5V", "+5V",
     "CONV_IN",
 ]

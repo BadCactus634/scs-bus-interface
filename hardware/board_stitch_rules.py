@@ -1,5 +1,7 @@
 """Where a stitching via fits."""
+import json
 import math
+from pathlib import Path
 
 from cad.kicad_pcb import inside
 
@@ -11,6 +13,9 @@ HOLES = [sheet(*h) for h in outline.HOLES]
 PEGS = [sheet(79.35, outline.USB_Y - 2.89), sheet(79.35, outline.USB_Y + 2.89)]     # locating pegs of the USB connector
 NOTCH = (*sheet(0, outline.NOTCH_Y - 0.9), *sheet(outline.NOTCH_X + 0.9, outline.H))
 
+# a hole through a letter is hard to read: no stitching under the texts (silkscreen.py --boxes writes them)
+TEXTS = [t["box"] for t in json.loads(Path(__file__).with_name("tmp").joinpath("silk.json").read_text())]
+
 
 def near_segment(p, a, b):
     dx, dy = b[0] - a[0], b[1] - a[1]
@@ -20,6 +25,8 @@ def near_segment(p, a, b):
 
 def free(board, p, taken, gap=GAP):
     reach = DIA / 2 + gap
+    if any(x0 - 0.25 < p[0] < x1 + 0.25 and y0 - 0.25 < p[1] < y1 + 0.25 for x0, y0, x1, y1 in TEXTS):
+        return False
     if any(math.dist(p, h) < 2.6 for h in HOLES) or any(math.dist(p, h) < 0.95 for h in PEGS) or inside_box(p, NOTCH):
         return False
     for pad in board.pads:

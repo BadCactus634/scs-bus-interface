@@ -6,7 +6,7 @@ from kicode.board_types import BoardArc, BoardLayer, BoardSegment
 from kicode.geometry import Angle, Vector2
 from kicode.util.units import from_mm
 
-from outline import corners, sheet
+from outline import CUT, corners, sheet
 
 # ref: (x, y, angle) in the frame of outline.py. Connectors, buttons, LEDs, converter and module sit where the
 # case wants them; the small parts were placed by a search on wire length and on the distance of each capacitor
@@ -16,7 +16,7 @@ TOP = {
     "D8": (49.6, 22.2, 90), "D9": (55.4, 22.2, 90), "D10": (38.6, 22.2, 90), "D11": (61.2, 22.2, 90),
     "D12": (19.5, 10.5, 0), "F1": (22.25, 21.5, 90), "F2": (27.25, 24.75, 180), "H1": (3.6, 3.6, 0),
     "H2": (82, 3.6, 0), "J1": (19.2, 25.4, 270), "J2": (81.95, 25.1, 90), "J3": (49.1, 28.6, 90),
-    "L1": (11.75, 16.4, 90), "L2": (18.5, 16.25, 90), "L3": (25.75, 12.5, 90),
+    "JP1": (*CUT, 0), "L1": (11.75, 16.4, 90), "L2": (18.5, 16.25, 90), "L3": (25.75, 12.5, 90),
     "L4": (19.75, 5, 0), "R13": (25.75, 19.25, 90), "SW1": (49.6, 15.6, 90), "SW2": (55.4, 15.6, 90),
     "SW3": (61.2, 15.6, 90), "TP2": (36.25, 25.25, 270), "TP3": (31.75, 23.5, 270), "TP4": (30, 18.25, 0),
     "TP5": (33, 20, 0), "U6": (69.5, 23.75, 0), "U7": (71.12, 10, 270), "U8": (37.38, 3.5, 0),
