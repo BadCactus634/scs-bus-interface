@@ -19,7 +19,7 @@ NGSPICE = os.environ.get("NGSPICE") or shutil.which("ngspice_con") or str(
 # component values used in the schematic
 VALUES = dict(L="100u", RDAMP="1k", RTOP="100k", RSIG="4.99k", RREF="4.7k",
               CSIG="220p", CREF="10u", RHYS="1Meg", COS="1n", ROS="100k",
-              RTX="100", LTX="10u")
+              RTX="86", LTX="10u")   # R13 82 ohm plus F2 (3.6 ohm at least)
 
 # bench conditions, changed by each test
 BASE = dict(VREST="27", AMP="0", NOISE="0", FNOISE="5e6", RBUS="22",
@@ -135,6 +135,23 @@ def main():
         s = run(NOISE="0.5", FNOISE=f, TSTOP="1m", STEP="0.02u")
         n = len([p for p in pulses(s["t"], s["rx"] < 0.8) if p[0] > 0.3e-3])
         check(f"RX no false pulse, 1 Vpp at {f/1e6:.0f} MHz", n == 0, f"{n} pulses")
+
+    # the dividers are 0.1 %: weakest pulse with every tolerance at the unfavourable end
+    for tag, top, sig, ref in (("threshold high", 1.001, 0.999, 1.001), ("threshold low", 0.999, 1.001, 0.999)):
+        for vos in (-0.005, 0.005):
+            rx_case(f"RX 3 V pulse, dividers 0.1 % {tag}, offset {vos*1e3:+.0f} mV", AMP=3, VOS=vos,
+                    RTOP=f"{100e3 * top:.0f}", RSIG=f"{4990 * sig:.1f}", RREF=f"{4700 * ref:.1f}")
+
+    # F2 has up to 50 ohm after soldering: the pulse must still pull the bus down enough
+    one = "PWL(0 0 1m 0 1.0001m 3.3 1.035m 3.3 1.0351m 0)"
+    s = run(TX=one, RTX="132", TSTOP="1.4m")
+    drop = (s["vp"][(s["t"] > 0.9e-3) & (s["t"] < 1e-3)].mean()
+            - s["vp"][(s["t"] > 1.005e-3) & (s["t"] < 1.03e-3)].mean())
+    check("TX pulse with F2 at 50 ohm still deep enough", drop >= 2.8, f"bus drop {drop:.1f} V")
+    for volts in (27, 30):
+        amps = volts / (82 + 50)
+        check(f"Q1 shorted at {volts} V: current is above F2 trip (150 mA) even with F2 at 50 ohm", amps > 0.15,
+              f"{amps * 1000:.0f} mA, R13 {amps ** 2 * 82:.1f} W until F2 opens")
 
     # transmitter, buffer thresholds and MOSFET threshold at both extremes
     corners = [("low", "1.2", "0.4", "0.6"), ("high", "1.9", "0.4", "2.0")]

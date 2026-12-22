@@ -22,7 +22,7 @@ still change the hardware.
 4. Switch on **PCB Assembly**: assembly side **Top**, quantity 5, or 2 if you only want two boards populated (the others come bare, and you save their
    parts). Choose **Standard** if Economic refuses the ESP32 module or the through hole parts.
 5. **Next**, then upload `bom-jlcpcb.csv` as BOM and `cpl-jlcpcb.csv` as CPL.
-6. In the part list every line must be matched and in stock: 45 lines. The through hole parts (UART header J3, converter U8)
+6. In the part list every line must be matched and in stock: 48 lines. The through hole parts (UART header J3, converter U8)
    are soldered by hand by JLCPCB, for a small labour fee. The bus socket J1 is not in the list: you solder it.
 7. **Placement preview**: this is the step that matters. Check pin 1 of U1 to U8 and Q1, the cathode bar of the diodes and of the TVS D2, the polarity of
    the LEDs and of the capacitor C16, and that J2 (USB) and J4 (Qwiic) point out of the board. If a part is turned, rotate it in the preview.

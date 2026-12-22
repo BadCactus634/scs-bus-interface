@@ -11,7 +11,7 @@
  2 wires  inductors         TVS
  ----------------------------+------------------------+
                              |                        |
-                   3V3 LDO   RX: two dividers,        TX: MOSFET, 100 ohm + 10 uH,
+                   3V3 LDO   RX: two dividers,        TX: MOSFET, PTC + 82 ohm,
                    (bus      comparator               pulse limiter
                    side)
 ========================= digital isolator (CA-IS3721LS) =========================
@@ -35,9 +35,9 @@
 
 **Input.** A resettable fuse, one 100 µH inductor per wire damped by 1 k, a bridge rectifier and a TVS. The inductors sit in front so that the capacitance of bridge and TVS does not load the high frequencies of video door entry systems. In the model the board still shows a few hundred ohm at 39 MHz at worst, depending on the inductors' parasitics: **check the video with the board connected.**
 
-**Receiver.** Two dividers from the rectified bus into an LM393. One is fast and sees the pulses. The other has a 10 µF capacitor, keeps the average and sits about 1.45 V lower: that is the threshold, and it moves with the bus.
+**Receiver.** Two dividers from the rectified bus into an LM393. One is fast and sees the pulses. The other has a 10 µF capacitor, keeps the average and sits about 1.45 V lower: that is the threshold, and it moves with the bus. The four divider resistors are 0.1 %: with 1 % parts the threshold could drift between 0.55 and 2.93 V and miss the weakest measured pulse.
 
-**Transmitter.** The signal is AC coupled (1 nF, 100 k) into a Schmitt buffer, so a pulse can only last so long. The MOSFET pulls the bus through 100 Ω (1 W) and 10 µH. It protects against a stuck output, not against firmware that keeps sending pulses forever.
+**Transmitter.** The signal is AC coupled (1 nF, 100 k) into a Schmitt buffer, so a pulse can only last so long. The MOSFET pulls the bus through a 50 mA PTC (F2), 82 Ω (2 W) and 10 µH. The AC coupling protects against a stuck output; the PTC protects against a shorted MOSFET or firmware that keeps sending pulses forever (it opens in under 5 s in every simulated case, where a plain 100 Ω resistor would burn).
 
 **Supply.** The bus side runs from the bus through a linear regulator. The logic side gets 5 V from USB or from an isolated 6 W converter that is always fed by the bus (10 mH, 100 Ω and 100 µF keep its switching noise off the bus); the two 5 V sources are joined with diodes, so either one is enough. Bus power is always on: a bus is wired to the board anyway. Average draw is about 25 to 35 mA, up to 140 mA for a few milliseconds when WiFi starts. **Check the video with the board connected.**
 

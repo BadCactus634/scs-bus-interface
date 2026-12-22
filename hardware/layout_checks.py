@@ -8,7 +8,7 @@ import sys
 from cad import kicad_pcb, kicad_sch
 
 BUS = {"BUS_A", "BUS_B", "PTC_OUT", "AC1", "AC2", "VBUS", "BGND", "SUP_D", "SUP_IN", "3V3B", "LED4_A", "PWR_D", "PWR_L", "CONV_IN",
-       "SIG", "REF", "CMP_OUT", "TX_B", "OS", "BUF_OUT", "GATE", "TX_L", "DRAIN"}
+       "SIG", "REF", "CMP_OUT", "TX_B", "OS", "BUF_OUT", "GATE", "TX_L", "TX_PTC", "DRAIN"}
 MINIMUM = 3.0
 STITCHING = {"GND": 100, "BGND": 100}     # vias: a ground with only the routing vias is not stitched
 ESD_PADS = {("U5", "2"): 2.0}             # mm to the nearest via of the same net

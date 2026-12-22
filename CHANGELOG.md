@@ -6,6 +6,9 @@
 
 ## 1.3 (not built yet)
 
+* From Edoardo's gateway board (mebb-it/scs-esp32), who simulated the front end: the receiver dividers R4 to R7 are
+  now 0.1 % (with 1 % the threshold could miss a 2.8 V pulse), and the transmitter has a 50 mA PTC (F2) and R13 is
+  82 ohm 2 W, so a shorted MOSFET cannot burn the resistor. The simulation checks both (38 checks).
 * Silkscreen redone: name next to the bus terminal, smaller test point labels, superfluous texts
   removed; revision, waveform, author and features on the back.
 * Bus terminal changed from 3.81 to 5.08 mm pitch (2EDG family), easy to find and cheap. Its socket is no longer fitted by JLCPCB:

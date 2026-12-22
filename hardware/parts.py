@@ -63,11 +63,13 @@ part(S, "U1", "Regulator_Linear:XC6206PxxxMR", "Package_TO_SOT_SMD:SOT-23",
 c(S, "C2", "10uF", "3V3B", "BGND")
 
 X = "3 Receiver"
-r(X, "R4", "100k", "VBUS", "SIG")
-r(X, "R5", "4.99k", "SIG", "BGND")
+# R4-R7 at 0.1 % (thin film): with 1 % parts the threshold could drift from 0.55 to 2.93 V under idle and miss
+# the weakest measured pulse (2.8 V); with 0.1 % it stays between 1.44 and 2.04 V (found by Edoardo, mebb-it/scs-esp32)
+part(X, "R4", "Device:R", R0603, "100k 0.1%", "C122538", {"1": "VBUS", "2": "SIG"})
+part(X, "R5", "Device:R", R0603, "4.99k 0.1%", "C723532", {"1": "SIG", "2": "BGND"})
 c(X, "C3", "220pF", "SIG", "BGND")
-r(X, "R6", "100k", "VBUS", "REF")
-r(X, "R7", "4.7k", "REF", "BGND")
+part(X, "R6", "Device:R", R0603, "100k 0.1%", "C122538", {"1": "VBUS", "2": "REF"})
+part(X, "R7", "Device:R", R0603, "4.7k 0.1%", "C513565", {"1": "REF", "2": "BGND"})
 c(X, "C4", "10uF", "REF", "BGND")
 r(X, "R8", "1M", "CMP_OUT", "SIG")
 part(X, "U2", "Comparator:LM393", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "LM393DR2G",
@@ -91,8 +93,12 @@ r(T, "R11", "100", "BUF_OUT", "GATE")
 r(T, "R12", "100k", "GATE", "BGND")
 part(T, "Q1", "Transistor_FET:AO3400A", "Package_TO_SOT_SMD:SOT-23", "SI2310", "C2938374",
      {"1": "GATE", "2": "BGND", "3": "DRAIN"})
-part(T, "R13", "Device:R", "Resistor_SMD:R_2512_6332Metric", "100 1W", "C35218",
-     {"1": "VBUS", "2": "TX_L"})
+# F2 and R13 (found by Edoardo, mebb-it/scs-esp32, simulated): with Q1 shorted the bus sees R13 and 27 V / 100 ohm = 270 mA
+# burns a 1 W resistor. A 50 mA PTC (trip 150 mA) opens in 0.7 to 4.8 s in 12 cases out of 12, with R13 82 ohm 2 W.
+part(T, "F2", "Device:Polyfuse", "Fuse:Fuse_1206_3216Metric", "50mA/60V", "C883115",
+     {"1": "VBUS", "2": "TX_PTC"})
+part(T, "R13", "Device:R", "Resistor_SMD:R_2512_6332Metric", "82 2W", "C7468298",
+     {"1": "TX_PTC", "2": "TX_L"})
 part(T, "L3", "Device:L", "Inductor_SMD:L_Sunlord_SWPA4030S", "10uH", "C38117",
      {"1": "TX_L", "2": "DRAIN"})
 part(T, "D6", "Device:D", SOD323, "1N4148WS", "C2128", {"2": "DRAIN", "1": "VBUS"})
