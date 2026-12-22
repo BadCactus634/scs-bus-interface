@@ -1,70 +1,89 @@
-"""Outline, placement and antenna keepout of the board.  usage: cad run board_place.py"""
+"""Outline and placement of the board, both sides.  usage: cad run board_place.py"""
+import math
+
 from cad import kicad_pcb
-from kicode.board_types import BoardRectangle, BoardLayer
+from kicode.board_types import BoardArc, BoardLayer, BoardSegment
 from kicode.geometry import Angle, Vector2
 from kicode.util.units import from_mm
 
-X0, Y0, W, H = 100, 88, 80, 62
+from outline import corners, sheet
 
-# ref: (x, y, angle)
-AT = {
-    # bus side, input chain
-    "J1": (111.2, 125, -90), "F1": (112, 118.6, 0), "L1": (118, 119, 0), "R1": (118, 115.4, 0),
-    "L2": (118, 131, 0), "R2": (118, 134.6, 0), "D1": (123.3, 125, 180), "D2": (130, 125, 90),
-    "TP1": (130, 119, 0), "TP2": (130, 131.5, 0), "H1": (104, 92, 0), "H2": (104, 146, 0),
-    # bus side supply
-    "D3": (113, 108, 0), "R3": (117.5, 108, 0), "C1": (122.5, 108, 0), "U1": (127.5, 108, 0),
-    "C2": (132, 108, 90),
-    # receiver
-    "R4": (123, 113, 0), "R5": (127, 113, 0), "C3": (131, 113, 0), "R6": (123, 116, 0),
-    "R7": (127, 116, 0), "C4": (134.5, 112.5, 90), "U2": (136, 119, 0), "R8": (131.5, 116, 90),
-    "R9": (140.5, 114.5, 90), "C5": (140.5, 119, 90), "TP3": (129.8, 103.4, 0),
-    "TP4": (134.6, 103.4, 0), "TP5": (140, 108, 0),
-    # transmitter
-    "C6": (139.5, 133, 90), "R10": (137, 133, 90), "D4": (134, 132, 90), "D5": (134, 137, 90),
-    "U3": (139, 137.5, 0), "C7": (140, 141.5, 90), "R11": (134, 141.5, 90),
-    "R12": (131.5, 141.5, 90), "Q1": (128.5, 141, 0), "D6": (128.5, 136, 0),
-    "L3": (123, 141, 0), "R13": (116, 141, 0), "F2": (109.6, 141, 0), "TP6": (134, 146, 0),
-    # barrier
-    "U4": (143.5, 125, 180), "C9": (140.2, 128.8, 0), "C8": (147.2, 128.8, 0), "R14": (148.9, 126.6, 0),
-    # module and its parts
-    "U7": (169, 118, -90), "C12": (168.5, 108.5, 0), "C13": (172.5, 108.5, 0),
-    "R20": (164.5, 108.5, 90), "R17": (162, 108.5, 90), "C14": (159.5, 108.5, 90),
-    "SW1": (151.4, 105.0, 0), "SW2": (151.4, 113.0, 0), "R18": (162, 128.4, 0), "R19": (158, 128.4, 0),
-    "D8": (157.8, 118, 0), "R21": (160.8, 118, 0), "D9": (157.8, 121.5, 0), "R22": (160.8, 121.5, 0),
-    # usb and power
-    "J2": (162, 146.35, 0), "U5": (162, 137.5, 90), "R15": (155.2, 143, 90), "R16": (168.8, 143, 90),
-    "D7": (172, 139.35, 0), "C10": (176.8, 134, 90), "U6": (170.5, 133, 0), "C11": (163, 131, 90),
-    "J3": (149.5, 134, 0), "TP7": (153.5, 147, 0), "TP8": (155.4, 134, 0),
-    "SW3": (151.4, 121.0, 0),
-    "D11": (157.8, 125, 0),
-    "R25": (160.8, 125, 0),
-    "D10": (111.5, 113.2, 0),
-    "R26": (115.5, 113.2, 0),
-    "J4": (168.7, 91.6, 180),
-    "R23": (160.4, 110.8, 0),
-    "R24": (160.4, 113.4, 0),
-    "C15": (165.3, 137.8, 90),
-    "D12": (112.6, 92.4, 0), "R27": (112.4, 98.4, 0), "L4": (118.6, 98.2, 0),
-    "C16": (127.8, 94, 0), "C17": (119.5, 92.2, 0), "U8": (135.72, 93.5, 0), "C18": (158.5, 98, 90),
-    "D13": (163, 97, 90),
-    "H3": (176, 92, 0), "H4": (176, 146, 0),
+# ref: (x, y, angle) in the frame of outline.py. Connectors, buttons, LEDs, converter and module sit where the
+# case wants them; the small parts were placed by a search on wire length and on the distance of each capacitor
+# from its pin, then checked by hand.
+TOP = {
+    "C1": (7.25, 11.25, 270), "C16": (29, 5, 0), "D1": (13, 9.7, 270), "D2": (12.25, 3.05, 180),
+    "D8": (49.6, 22.2, 90), "D9": (55.4, 22.2, 90), "D10": (38.6, 22.2, 90), "D11": (61.2, 22.2, 90),
+    "D12": (19.5, 10.5, 0), "F1": (22.25, 21.5, 90), "F2": (27.25, 24.75, 180), "H1": (3.6, 3.6, 0),
+    "H2": (82, 3.6, 0), "J1": (19.2, 25.4, 270), "J2": (81.95, 24.6, 90), "J3": (49.1, 28.6, 90),
+    "J4": (82, 11.5, 90), "L1": (11.75, 16.4, 90), "L2": (18.5, 16.25, 90), "L3": (25.75, 12.5, 90),
+    "L4": (19.75, 5, 0), "R13": (25.75, 19.25, 90), "SW1": (49.6, 15.6, 90), "SW2": (55.4, 15.6, 90),
+    "SW3": (61.2, 15.6, 90), "TP2": (36.25, 25.25, 270), "TP3": (31.75, 23.5, 270), "TP4": (30, 18.25, 0),
+    "TP5": (33, 20, 0), "U6": (69.5, 21.5, 0), "U7": (71, 11, 0), "U8": (37.38, 3.5, 0),
+}
+# on the back a part is its footprint mirrored top to bottom, then turned
+BACK = {
+    "C2": (10.5, 6.75, 90), "C3": (29.5, 26.25, 180), "C4": (30.25, 17.25, 90), "C5": (26, 18.25, 0),
+    "C6": (39.75, 14.5, 90), "C7": (32.75, 5.25, 90), "C8": (48.25, 13, 0), "C9": (42.5, 12.25, 90),
+    "C10": (67, 23.75, 0), "C11": (66.5, 20.5, 90), "C12": (67.25, 7.75, 90), "C13": (64.25, 8.5, 180),
+    "C14": (65, 13.5, 270), "C15": (71.2, 23.25, 90), "C17": (38.5, 5.75, 180), "C18": (51, 5.75, 0),
+    "D3": (14, 8.75, 90), "D4": (35.5, 10.25, 0), "D5": (31.75, 13.5, 90), "D6": (22.75, 11, 0),
+    "D7": (70.75, 27.6, 0), "D13": (52.25, 9, 180), "Q1": (26.75, 11, 180), "R1": (11.75, 16.75, 90),
+    "R2": (18.5, 16.5, 90), "R3": (11, 9.75, 180), "R4": (32.75, 25.75, 270), "R5": (29.25, 28.25, 180),
+    "R6": (32.75, 18.25, 270), "R7": (33.5, 21, 0), "R8": (33.5, 23, 180), "R9": (36.75, 20.5, 270),
+    "R10": (35, 12.75, 0), "R11": (28, 8, 180), "R12": (28.5, 6, 0), "R14": (50.75, 16, 180), "R15": (80, 25, 90),
+    "R16": (76.75, 20.25, 90), "R17": (62.75, 15, 90), "R18": (56.75, 16, 270), "R19": (74.25, 16.75, 90),
+    "R20": (64.25, 10.5, 0), "R21": (50, 20.5, 270), "R22": (61.75, 20.5, 180), "R23": (77.5, 16.5, 90),
+    "R24": (73.5, 11.75, 0), "R25": (68, 16.75, 180), "R26": (38.75, 20.5, 270), "R27": (17.5, 7.5, 90),
+    "TP1": (14.75, 18.25, 90), "TP6": (24.75, 7.25, 270), "TP7": (61, 4.5, 180), "TP8": (56.25, 21.75, 180),
+    "U1": (7.25, 8.75, 270), "U2": (27.75, 22.25, 180), "U3": (31.75, 9.25, 90), "U4": (45, 17, 180),
+    "U5": (74.3, 23.6, 180),
 }
 
+
+def edge(b):
+    """The outline as lines and arcs."""
+    points, items = corners(), []
+
+    def add(kind, **where):
+        item = kind()
+        item.layer = BoardLayer.BL_Edge_Cuts
+        for name, p in where.items():
+            setattr(item, name, Vector2.from_xy_mm(*sheet(*p)))
+        item.attributes.stroke.width = from_mm(0.1)
+        items.append(item)
+
+    ends = []
+    for i, (x, y, r) in enumerate(points):
+        before, after = points[i - 1], points[(i + 1) % len(points)]
+        toward = [((q[0] - x) / math.dist(q[:2], (x, y)), (q[1] - y) / math.dist(q[:2], (x, y))) for q in (before, after)]
+        a, c = [(x + r * u, y + r * v) for u, v in toward]
+        centre = (x + r * (toward[0][0] + toward[1][0]), y + r * (toward[0][1] + toward[1][1]))
+        d = math.dist(centre, (x, y))
+        mid = (centre[0] + (x - centre[0]) * r / d, centre[1] + (y - centre[1]) * r / d)
+        add(BoardArc, start=a, mid=mid, end=c)
+        ends.append((a, c))
+    for i, (a, c) in enumerate(ends):
+        add(BoardSegment, start=c, end=ends[(i + 1) % len(ends)][0])
+    b.create_items(items)
+
+
 with kicad_pcb.edit("scs-interface.kicad_pcb") as b:
+    if b.get_copper_layer_count() != 4:
+        b.set_enabled_layers(4, [layer for layer in b.get_enabled_layers()
+                                 if layer not in (BoardLayer.BL_F_Cu, BoardLayer.BL_B_Cu)])
     footprints = {f.reference_field.text.value: f for f in b.get_footprints()}
-    missing = set(footprints) - set(AT)
+    missing = set(footprints) ^ (set(TOP) | set(BACK))
     if missing:
-        raise SystemExit(f"not placed: {sorted(missing)}")
-    for ref, (x, y, angle) in AT.items():
+        raise SystemExit(f"not placed, or not on the board: {sorted(missing)}")
+    flip = [footprints[r] for r in BACK if footprints[r].layer == BoardLayer.BL_F_Cu]
+    if flip:
+        b.flip_items(flip)
+        footprints = {f.reference_field.text.value: f for f in b.get_footprints()}
+    for ref, (x, y, angle) in {**TOP, **BACK}.items():
         f = footprints[ref]
-        f.position = Vector2.from_xy_mm(x, y)
+        f.position = Vector2.from_xy_mm(*sheet(x, y))
         f.orientation = Angle.from_degrees(angle)
     b.update_items(list(footprints.values()))
     if not any(s.layer == BoardLayer.BL_Edge_Cuts for s in b.get_shapes()):
-        edge = BoardRectangle()
-        edge.layer = BoardLayer.BL_Edge_Cuts
-        edge.top_left = Vector2.from_xy_mm(X0, Y0)
-        edge.bottom_right = Vector2.from_xy_mm(X0 + W, Y0 + H)
-        edge.attributes.stroke.width = from_mm(0.1)
-        b.create_items(edge)
+        edge(b)

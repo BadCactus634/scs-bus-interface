@@ -7,6 +7,8 @@ import sys
 
 from cad import kicad_pcb, kicad_sch
 
+from outline import BARRIER, BUTTONS, HOLES, LEDS, X0, sheet
+
 BUS = {"BUS_A", "BUS_B", "PTC_OUT", "AC1", "AC2", "VBUS", "BGND", "SUP_D", "SUP_IN", "3V3B", "LED4_A", "PWR_D", "PWR_L", "CONV_IN",
        "SIG", "REF", "CMP_OUT", "TX_B", "OS", "BUF_OUT", "GATE", "TX_L", "TX_PTC", "DRAIN"}
 MINIMUM = 3.0
@@ -42,8 +44,8 @@ for zone in board.zones:
             points[zone.net.lstrip("/") in BUS] += dense([tuple(p) for p in fill])
 
 # only points near the barrier can be the closest pair
-left = [p for p in points[True] if p[0] > 138]
-right = [p for p in points[False] if p[0] < 149]
+left = [p for p in points[True] if p[0] > X0 + BARRIER - 6]
+right = [p for p in points[False] if p[0] < X0 + BARRIER + 6]
 gap, where = min((math.dist(a[:2], b[:2]) - a[2] - b[2], a[:2]) for a in left for b in right)
 print(f"isolation: {gap:.2f} mm (minimum {MINIMUM}) at {where[0]:.1f}, {where[1]:.1f}")
 
@@ -66,4 +68,10 @@ for (part, number), reach in ESD_PADS.items():
     print(f"{part}.{number}: ground via at {near:.2f} mm (maximum {reach})")
     if near > reach:
         weak.append(part)
-sys.exit(0 if gap >= MINIMUM - 0.01 and not different and not weak else 1)
+# what the case has a hole for: the board must have it exactly there
+CASE = {"SW1": BUTTONS["RESET"], "SW2": BUTTONS["BOOT"], "SW3": BUTTONS["USER"], "D10": LEDS["BUS"], "D8": LEDS["PWR"],
+        "D9": LEDS["ACT"], "D11": LEDS["USR"], "H1": HOLES[0], "H2": HOLES[1]}
+places = {p.ref: p.at for p in board.parts}
+moved = [ref for ref, spot in CASE.items() if math.dist(places[ref], sheet(*spot)) > 0.01]
+print("case: buttons, LEDs and holes", f"NOT where outline.py says: {moved}" if moved else "where outline.py says")
+sys.exit(0 if not moved and gap >= MINIMUM - 0.01 and not different and not weak else 1)

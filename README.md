@@ -4,7 +4,7 @@ A small board that reads and writes the BTicino / Legrand SCS bus (MyHOME automa
 
 ![The board](docs/images/board-angle.png)
 
-> **Status: revision 1.3, not built yet.** The circuit passes simulation, ERC and DRC, and the receiver was tuned on [measurements](docs/measurements.md) of a real MyHOME automation bus (the video door entry is still to be measured), but no board has been assembled or connected to a bus. If you order it now you are ordering a prototype. Photos of the real board will land here when it arrives.
+> **Status: revision 2.0, not built yet.** The circuit passes simulation, ERC and DRC, and the receiver was tuned on [measurements](docs/measurements.md) of a real MyHOME automation bus (the video door entry is still to be measured), but no board has been assembled or connected to a bus. If you order it now you are ordering a prototype. Photos of the real board will land here when it arrives.
 
 ## What it does
 
@@ -14,7 +14,9 @@ A small board that reads and writes the BTicino / Legrand SCS bus (MyHOME automa
 * The transmit pulse is limited in hardware: if the firmware hangs with the output high, the bus is released within 200 µs.
 * ESP32-C3 with PCB antenna, USB-C (power, programming, serial), a UART header for a Raspberry Pi and a Qwiic connector (I2C or UART).
 * Reset, boot and user buttons, LEDs for power, bus, activity and one free for you.
-* A [snap-fit case](docs/case.md) you can print.
+* 86 x 31 mm, made for a [DIN rail case](docs/case.md) two modules wide that you can print, without screws.
+
+![In its case](docs/images/case.png)
 
 ![Top view](docs/images/board-top.png)
 
@@ -26,7 +28,7 @@ A small board that reads and writes the BTicino / Legrand SCS bus (MyHOME automa
 | [The board](docs/board.md) | block diagram, circuit, connectors, test points, simulation |
 | [Panels and MyHOME_Suite](docs/myhome.md) | DIN modules, power supplies, configuration, OpenWebNet |
 | [The OpenWebNet gateway](docs/openwebnet-gateway.md) | the gateway's own protocol: frames, sessions, login, and a read only explorer |
-| [Case](docs/case.md) | printable snap-fit case |
+| [Case](docs/case.md) | printable DIN rail case |
 | [Measurements](docs/measurements.md) | what was measured on a real bus, and how to measure yours |
 | [Ordering](docs/ordering.md) | JLCPCB files, costs, bring up |
 | [Sources](docs/sources.md) | everything I read |
@@ -43,7 +45,7 @@ tools/        owmonitor.py, a read only OpenWebNet logger and decoder
 docs/         documentation and renders
 ```
 
-The board is generated from `hardware/parts.py`: edit the table, run `cad run schematic.py`, then `sh build_board.sh`. The scripts use [text-to-cad](https://github.com/earthtojake/text-to-cad) to drive KiCad without its interface. You can also just open the `.kicad_pro` in a recent KiCad (the files are saved by a 10.99 nightly; for KiCad 10 use `kicad-cli project downgrade`).
+The board is generated from `hardware/parts.py`: edit the table, run `cad run schematic.py`, then `sh build_board.sh` and, for the production files, `sh fab.sh`. The outline and the positions the case depends on are in `hardware/outline.py`, which the case reads too. The scripts use [text-to-cad](https://github.com/earthtojake/text-to-cad) to drive KiCad without its interface. You can also just open the `.kicad_pro` in a recent KiCad (the files are saved by a 10.99 nightly; for KiCad 10 use `kicad-cli project downgrade`).
 
 ## Not included
 
@@ -65,4 +67,4 @@ Free for non commercial use: software under [PolyForm Noncommercial 1.0.0](licen
 
 ## In italiano
 
-Scheda per leggere e scrivere sul bus SCS BTicino (automazione MyHOME e videocitofono 2 fili) con un ESP32. È la revisione 1.3, ancora da costruire e provare. La documentazione è in inglese perché SCS si usa anche fuori dall'Italia; il racconto in italiano è su [natmus.net](https://natmus.net).
+Scheda per leggere e scrivere sul bus SCS BTicino (automazione MyHOME e videocitofono 2 fili) con un ESP32. È la revisione 2.0, ancora da costruire e provare. La documentazione è in inglese perché SCS si usa anche fuori dall'Italia; il racconto in italiano è su [natmus.net](https://natmus.net).

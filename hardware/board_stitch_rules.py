@@ -3,9 +3,13 @@ import math
 
 from cad.kicad_pcb import inside
 
+import outline
+from outline import sheet
+
 DIA, GAP = 0.6, 0.35
-HOLES = [(104, 92), (104, 146), (176, 92), (176.5, 146.5)]
-ANTENNA = (173.8, 108, 180, 128)
+HOLES = [sheet(*h) for h in outline.HOLES]
+ANTENNA = (*sheet(outline.ANTENNA[0] - 0.4, 0), *sheet(outline.ANTENNA[2] + 0.4, outline.ANTENNA[3] + 0.4))
+NOTCH = (*sheet(0, outline.NOTCH_Y - 0.9), *sheet(outline.NOTCH_X + 0.9, outline.H))
 
 
 def near_segment(p, a, b):
@@ -16,7 +20,7 @@ def near_segment(p, a, b):
 
 def free(board, p, taken, gap=GAP):
     reach = DIA / 2 + gap
-    if any(math.dist(p, h) < 3.8 for h in HOLES) or inside_box(p, ANTENNA):
+    if any(math.dist(p, h) < 2.6 for h in HOLES) or inside_box(p, ANTENNA) or inside_box(p, NOTCH):
         return False
     for pad in board.pads:
         ring = pad.polygon

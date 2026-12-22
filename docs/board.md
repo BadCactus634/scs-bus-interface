@@ -1,6 +1,8 @@
 # The board
 
-80 x 62 mm, 2 layers, 1.6 mm FR4, all parts on top, four M3 holes. A snap-fit case is in [case](case.md).
+85.6 x 30.8 mm, 4 layers, 1.6 mm FR4, parts on both sides, two 3.2 mm holes. Tall parts, connectors, buttons and LEDs are on top, most of the small ones on the back. The notch in the bottom left corner makes room for the bus plug, which ends up inside the outline. The outline is made for the [DIN rail case](case.md), two modules wide.
+
+The inner layers are ground, split by the isolation barrier like the outer ones; the second one also carries a few short signal tracks.
 
 ![Front](images/board-front.png)
 
@@ -90,6 +92,6 @@ Found while comparing with Edoardo's gateway board (mebb-it/scs-esp32), which ha
 
 ## Simulation
 
-`sim/check.py` runs the front end in ngspice and checks 31 conditions: every pulse detected with the bus at 20, 27 and 28 V, pulses of 3 and 6 V, the shape measured on a real system (dip and bounce, also weaker and stronger) and the comparator offset at both extremes; swapped terminals; no false pulse with 1 Vpp of 1 and 5 MHz; a 35 µs transmit pulse and 8 bits in a row at both extremes of buffer and MOSFET thresholds; release of a stuck transmitter (79 to 143 µs). All pass.
+`sim/check.py` runs the front end in ngspice and checks 38 conditions: every pulse detected with the bus at 20, 27 and 28 V, pulses of 3 and 6 V, the shape measured on a real system (dip and bounce, also weaker and stronger) and the comparator offset at both extremes; swapped terminals; no false pulse with 1 Vpp of 1 and 5 MHz; a 35 µs transmit pulse and 8 bits in a row at both extremes of buffer and MOSFET thresholds; release of a stuck transmitter (79 to 143 µs). All pass.
 
 The simulation uses simplified models, in particular for the bus and its power supply. It does not replace measurements.

@@ -126,8 +126,11 @@ def main():
             row, lcsc = positions[ref], parts[ref][2]
             x, y, angle = float(row["PosX"]), float(row["PosY"]), float(row["Rot"])
             offset, sx, sy = (0, 0, 0) if symmetric(ref) else fix[lcsc]
+            back = row["Side"] == "bottom"
+            if back:                                        # JLCPCB turns a part as seen from its own side
+                angle = 180 - angle
             dx, dy = turn(sx, sy, angle)
-            w.writerow([ref, f"{x + dx:.3f}mm", f"{y - dy:.3f}mm", "Top",
+            w.writerow([ref, f"{x + (-dx if back else dx):.3f}mm", f"{y - dy:.3f}mm", "Bottom" if back else "Top",
                         int(round(angle + offset)) % 360])  # the pos file has y up
 
     print(f"{len(parts)} parts, {len(groups)} BOM lines")

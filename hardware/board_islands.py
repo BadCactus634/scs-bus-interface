@@ -1,4 +1,4 @@
-"""One via for every front pour island that has none.  usage: cad run board_islands.py"""
+"""One via for every pour island that has none.  usage: cad run board_islands.py"""
 import math
 
 from cad import kicad_pcb
@@ -13,13 +13,14 @@ B = "scs-interface.kicad_pcb"
 board = kicad_pcb.read(B)
 taken = [v.at for v in board.vias]
 wanted = []
+SIDE = {"front": "F.Cu", "back": "B.Cu", "top": "F.Cu", "bottom": "B.Cu", "both": ""}
 for zone in board.zones:
-    if not zone.net or zone.layer != "F.Cu":
+    if not zone.net or zone.layer not in ("F.Cu", "B.Cu"):
         continue
     for fill in zone.fills:
         if any(v.net == zone.net and inside(v.at, fill) for v in board.vias):
             continue
-        pads = [p.at for p in board.pads if p.net == zone.net and inside(p.at, fill)]
+        pads = [p.at for p in board.pads if p.net == zone.net and SIDE[p.side] in ("", zone.layer) and inside(p.at, fill)]
         if not pads:
             continue
         xs, ys = [p[0] for p in fill], [p[1] for p in fill]

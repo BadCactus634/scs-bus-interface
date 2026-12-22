@@ -5,10 +5,11 @@ from kicode.geometry import Vector2
 from kicode.util.units import from_mm
 
 from board_stitch_rules import free
+from outline import BARRIER, H, W, sheet
 
 B = "scs-interface.kicad_pcb"
-DIA, DRILL, PITCH = 0.6, 0.3, 2.5
-AREAS = {"BGND": (101.2, 89.2, 140.8, 148.8), "GND": (146.2, 89.2, 178.8, 148.8)}
+DIA, DRILL, PITCH = 0.6, 0.3, 1.8
+AREAS = {"BGND": (*sheet(1, 1), *sheet(BARRIER - 2.6, H - 1)), "GND": (*sheet(BARRIER + 2.6, 1), *sheet(W - 1, H - 1))}
 
 board = kicad_pcb.read(B)
 

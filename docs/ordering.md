@@ -1,6 +1,6 @@
 # Ordering from JLCPCB
 
-Revision 1.3 has not been built yet: the first order is a prototype run. Five bare boards is the minimum, of which
+Revision 2.0 has not been built yet: the first order is a prototype run. Five bare boards is the minimum, of which
 only two need to be assembled.
 
 If the board is going on a video door entry system, [measure it](measurements.md) before ordering: the result can
@@ -17,15 +17,17 @@ still change the hardware.
 ## Step by step
 
 1. Go to jlcpcb.com, sign in, **Add gerber file** and upload `gerbers-jlcpcb.zip`.
-2. Check the preview: 80 x 62 mm, 2 layers.
+2. Check the preview: 85.6 x 30.8 mm, 4 layers, with the notch in one corner.
 3. Board options: quantity 5, thickness 1.6 mm, PCB colour black, silkscreen white, surface finish LeadFree HASL, outer copper 1 oz. Leave the rest as proposed.
-4. Switch on **PCB Assembly**: assembly side **Top**, quantity 5, or 2 if you only want two boards populated (the others come bare, and you save their
-   parts). Choose **Standard** if Economic refuses the ESP32 module or the through hole parts.
+4. Switch on **PCB Assembly**: assembly side **Both sides**, quantity 5, or 2 if you only want two boards populated (the others come bare, and you save their
+   parts). Choose **Standard**: Economic only does one side.
+   Standard asks for at least 70 x 70 mm, so JLCPCB adds two edge rails to a smaller board: accept them (on the long sides) and snap them off.
 5. **Next**, then upload `bom-jlcpcb.csv` as BOM and `cpl-jlcpcb.csv` as CPL.
 6. In the part list every line must be matched and in stock: 48 lines. The through hole parts (UART header J3, converter U8)
    are soldered by hand by JLCPCB, for a small labour fee. The bus socket J1 is not in the list: you solder it.
 7. **Placement preview**: this is the step that matters. Check pin 1 of U1 to U8 and Q1, the cathode bar of the diodes and of the TVS D2, the polarity of
    the LEDs and of the capacitor C16, and that J2 (USB) and J4 (Qwiic) point out of the board. If a part is turned, rotate it in the preview.
+   Look at both sides: U1 to U5 and Q1 are on the back, and rotations on the back are the easiest thing to get wrong.
 8. Product description: electronic development board, hobby use. Add to cart, choose shipping, pay. Wait for their engineering check and answer if they ask about a part.
 
 ## What to buy separately
@@ -41,10 +43,10 @@ Estimate for 5 boards, not a quote (late 2026). Most of it is fixed:
 
 | | USD |
 |---|---|
-| Bare boards | about 5 to 10 |
-| Assembly setup (Standard, probably required by the ESP32 module) | about 25 |
+| Bare boards, 4 layers | see the quote |
+| Assembly setup, Standard, both sides (25 for one side) | about 51 |
 | Stencil | about 8 to 16 |
-| Extended part fees, about 3 for each extended part type | about 50 to 57 |
+| Extended part fees, about 3 for each extended part type | about 66 (22 types) |
 | Hand soldering of the through hole parts | about 5 |
 | Components, 5 boards | about 55 (the converter alone is about 24) |
 | Shipping | 20 and more |
@@ -53,7 +55,7 @@ Check stock before ordering: `python hardware/prices.py 5`.
 
 ## Case
 
-Print `case/case-base.stl` and `case/case-lid.stl` yourself, or order them from a 3D printing service (JLC3DP takes the same STL files). See [case](case.md).
+Print `case/case-base.stl` and `case/case-lid.stl` yourself (PETG or ASA), or order them from a 3D printing service (JLC3DP takes the same STL files). See [case](case.md).
 
 ## Bring up
 

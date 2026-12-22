@@ -1,11 +1,29 @@
 # Case
 
-`case/case.py` builds a two part snap-fit case with build123d. The base has four pins that go through the board's mounting holes. The lid has four posts that hold the board down on them and clicks into four windows. No screws, no supports. STL and STEP files are in `case/`.
+`case/case.py` builds a DIN rail case with build123d: two modules (35 mm) wide, 90 mm high, 58 mm deep, in two parts, no screws. STL and STEP files are in `case/`.
 
-* Outside 84.2 x 66.2 mm, 20.8 mm high closed. The height is set by the converter (12 mm).
-* Openings for the bus terminal (left), USB-C (bottom, wide enough for the plug) and Qwiic (top).
-* Holes in the lid for the three buttons (2.6 mm, use a pin) and the four LEDs (1.8 mm).
-* The UART header has no opening: to use it, leave the lid off or cut a notch.
-* Print the base as it is and the lid with its outer face on the bed. PETG or ASA, 0.2 mm layers, 3 perimeters.
+![Closed](images/case.png)
 
-The case was checked against the 3D model of the board (no interference), not on a real board. Snap tolerances are a first guess. The bus terminal opening (12.5 mm wide) was not checked against a real 5.08 mm plug: have the plug in hand before printing. Check that 84 x 66 x 21 mm fits your wall box: a round box or a three module box may be too narrow.
+![Open](images/case-open.png)
+
+* **On the front**: light holes for BUS, PWR, ACT and USR, and pin holes for RESET, BOOT and USER (a straightened paper clip, at least 25 mm long).
+* **Bus terminal**: the plug sits in a pocket at the bottom right, flush with the case. Wires come in from below, screws face you. No need to open the case to connect it.
+* **USB-C and Qwiic**: on the top end. The USB opening takes the body of a plug up to 12.4 x 7.1 mm.
+* **UART header**: inside, take the lid off.
+* **Rail**: TH35, 7.5 mm deep. Hook the top first, then push the bottom until it clicks. To remove it, pull the tab at the bottom down with a screwdriver.
+* **Lid**: four bumps click into the side walls. There is a slot at the top end to pry it off.
+
+## Printing
+
+Both STL files are already the right way up. PETG or ASA (not PLA: the case gets warm and the latch must flex), 0.4 mm nozzle, 0.2 mm layers, 4 perimeters.
+
+* `case-base.stl`: no supports, about 3 h 30. The slicer warns about long bridges on the back: they are up to 24 mm and hidden. If you use a brim, outside only: inside it would block the latch.
+* `case-lid.stl`: face down, supports on the bed only (they hold the two shoulders), about 2 h.
+
+## What was checked, and what was not
+
+Checked in CAD (`python case.py board.step`, with the board exported by `hardware/render.py`): case, board with its parts, plug and rail do not touch; the latch has 2 mm of travel and needs 1.5. By calculation the latch strains about 1.5 % at full travel.
+
+**Not printed yet**, so the fit of the lid, the latch on a rail and the flush plug are to be tried. Plug and socket come from the manufacturer's drawings (KF2EDGK-5.08-2P and KF2EDGR-5.08-2P); how high the plug sits in the socket is not on them, and other brands may differ: compare yours before printing.
+
+The antenna faces the left side of the module: inside a metal panel, or next to another device, WiFi range will be shorter.

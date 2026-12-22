@@ -172,7 +172,7 @@ part(H, "J3", "Connector_Generic:Conn_01x05",
      "C492404", {"1": "+5V", "2": "+3V3", "3": "GND", "4": "ESP_TO_PI", "5": "PI_TO_ESP"})
 tp(H, "TP7", "GND")
 tp(H, "TP8", "+3V3")
-for n in range(1, 5):
+for n in range(1, 3):
     part(H, f"H{n}", "Mechanical:MountingHole", "MountingHole:MountingHole_3.2mm_M3",
          "M3", "", {})
 

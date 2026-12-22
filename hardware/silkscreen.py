@@ -12,58 +12,54 @@ from fontTools.pens.basePen import BasePen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
+from outline import BARRIER, H, W, X0, sheet
+
 HERE = Path(__file__).parent
 BOARD = HERE / "scs-interface.kicad_pcb"
 FONT = os.environ.get("SILK_FONT", "C:/Windows/Fonts/bahnschrift.ttf")
 TAG = "51150000"  # first group of every uuid made here, so a second run replaces them
 
-# text, x, y (baseline centre or start), cap height mm, anchor, weight, tracking
+# text, x, y (baseline centre or start, in the frame of outline.py), cap height mm, anchor, weight, tracking
 LABELS = [
-    ("SCS", 102.0, 104.0, 4.0, "start", 700, 0.06),
-    ("INTERFACE", 102.0, 106.9, 1.7, "start", 600, 0.06),
-    ("SCS BUS", 105.0, 117.4, 1.5, "middle", 600, 0.08),
-    ("BUS", 140.6, 149.0, 1.2, "end", 600, 0.1),
-    ("LOGIC", 145.9, 149.0, 1.2, "start", 600, 0.1),
-    ("USB", 171.0, 148.9, 1.3, "middle", 600, 0.1),
-    ("UART", 149.6, 131.6, 1.2, "middle", 600, 0.1),
-    ("5V", 151.2, 134.6, 1.2, "start", 400, 0.05),
-    ("3V3", 151.2, 137.14, 1.2, "start", 400, 0.05),
-    ("GND", 151.2, 139.68, 1.2, "start", 400, 0.05),
-    ("TXD", 151.2, 142.22, 1.2, "start", 400, 0.05),
-    ("RXD", 151.2, 144.76, 1.2, "start", 400, 0.05),
-    ("RESET", 151.4, 109.4, 1.2, "middle", 400, 0.1),
-    ("BOOT", 151.4, 117.4, 1.2, "middle", 400, 0.1),
-    ("PWR", 159.3, 116.7, 1.2, "middle", 400, 0.08),
-    ("ACT", 159.3, 120.4, 1.2, "middle", 400, 0.08),
-    ("USR", 159.3, 124.0, 1.2, "middle", 400, 0.08),
-    ("USER", 151.4, 125.4, 1.2, "middle", 400, 0.1),
-    ("BUS ON", 113.5, 111.2, 1.2, "middle", 400, 0.08),
-    ("QWIIC", 168.7, 99.0, 1.2, "middle", 600, 0.1),
-    # test points: for whoever debugs the board, so smaller than the rest
-    ("V+", 130.0, 117.3, 1.0, "middle", 400, 0.05),
-    ("0V", 130.0, 133.9, 1.0, "middle", 400, 0.05),
-    ("SIG", 129.8, 105.9, 1.0, "middle", 400, 0.05),
-    ("REF", 134.6, 105.9, 1.0, "middle", 400, 0.05),
-    ("CMP", 138.6, 108.5, 1.0, "end", 400, 0.05),
-    ("GATE", 132.4, 146.5, 1.0, "end", 400, 0.05),
-    ("GND", 153.5, 149.1, 1.0, "middle", 400, 0.05),
-    ("3V3", 155.4, 132.3, 1.0, "middle", 400, 0.05),
+    ("SCS INTERFACE", 22.6, 29.9, 1.9, "start", 700, 0.05),
+    ("SCS BUS", 14.2, 19.95, 1.1, "start", 600, 0.06),
+    ("BUS", 43.4, 11.6, 1.1, "end", 600, 0.1),
+    ("LOGIC", 46.6, 11.5, 1.1, "start", 600, 0.08),
+    ("RESET", 49.6, 20.5, 1.0, "middle", 400, 0.06),
+    ("BOOT", 55.4, 20.5, 1.0, "middle", 400, 0.06),
+    ("USER", 61.2, 20.5, 1.0, "middle", 400, 0.06),
+    ("BUS ON", 39.0, 20.4, 1.0, "middle", 400, 0.05),
+    ("PWR", 49.6, 24.9, 1.0, "middle", 400, 0.06),
+    ("ACT", 55.4, 24.9, 1.0, "middle", 400, 0.06),
+    ("USR", 61.2, 24.9, 1.0, "middle", 400, 0.06),
+    ("5V", 49.10, 26.5, 0.9, "middle", 400, 0.02),
+    ("3V3", 51.64, 26.5, 0.9, "middle", 400, 0.02),
+    ("GND", 54.18, 26.5, 0.9, "middle", 400, 0.02),
+    ("TX", 56.72, 26.5, 0.9, "middle", 400, 0.02),
+    ("RX", 59.26, 26.5, 0.9, "middle", 400, 0.02),
+    ("QWIIC", 82.0, 16.9, 1.1, "middle", 600, 0.08),
+    ("USB", 82.0, 18.7, 1.1, "middle", 600, 0.08),
+    # test points: for whoever debugs the board
+    ("REF", 31.4, 18.0, 1.0, "start", 400, 0.03),
+    ("CMP", 31.7, 20.6, 1.0, "end", 400, 0.03),
+    ("SIG", 33.1, 23.9, 1.0, "start", 400, 0.03),
+    ("0V", 37.5, 25.7, 1.0, "start", 400, 0.03),
 ]
 
-# Back side. Coordinates are as seen looking at the back (mirrored when written).
+# Back side: x is where the text sits on the board, it is mirrored when written.
 BACK = [
-    ("SCS INTERFACE", 158.5, 106.0, 2.8, "middle", 600, 0.06),
-    ("REV 1.3", 158.5, 109.8, 1.4, "middle", 400, 0.18),
-    ("DESIGNED BY", 158.5, 137.0, 1.2, "middle", 400, 0.12),
-    ("STEFANO ROSSI", 158.5, 141.8, 2.2, "middle", 600, 0.06),
-    ("ESP32-C3  WIFI + BLE", 119.5, 106.0, 1.4, "middle", 600, 0.06),
-    ("READS AND WRITES THE SCS BUS", 119.5, 110.0, 1.4, "middle", 400, 0.06),
-    ("ISOLATED FROM THE BUS", 119.5, 114.0, 1.4, "middle", 400, 0.06),
-    ("POWERED BY THE BUS OR USB", 119.5, 118.0, 1.4, "middle", 400, 0.06),
-    ("FUSE AND SURGE PROTECTION", 119.5, 122.0, 1.4, "middle", 400, 0.06),
-    ("USB-C  UART  QWIIC 3V3", 119.5, 126.0, 1.4, "middle", 400, 0.06),
+    ("SCS INTERFACE", 70.6, 3.0, 1.5, "middle", 600, 0.05),
+    ("REV 2.0", 70.6, 5.2, 1.1, "middle", 400, 0.15),
+    ("DESIGNED BY", 15.6, 2.0, 0.9, "middle", 400, 0.1),
+    ("STEFANO ROSSI", 15.6, 4.0, 1.3, "middle", 600, 0.05),
+    ("ISOLATED WIFI BLE", 55.0, 24.6, 1.0, "middle", 400, 0.05),
+    ("BUS OR USB POWER", 55.0, 26.2, 1.0, "middle", 400, 0.05),
+    ("V+", 14.75, 20.9, 1.0, "middle", 400, 0.03),
+    ("GATE", 24.7, 5.6, 1.0, "middle", 400, 0.03),
+    ("GND", 58.4, 4.8, 1.0, "middle", 400, 0.03),
+    ("3V3", 58.6, 22.1, 1.0, "middle", 400, 0.03),
 ]
-MIRROR = 280.0  # x on the board = MIRROR - x as seen from the back
+MIRROR = 2 * X0 + W  # x on the sheet = MIRROR - x as seen from the back
 
 
 class Flatten(BasePen):
@@ -207,19 +203,19 @@ def main():
                    "", board)
     # references and values stay on the fabrication layers only
     board, hidden = re.subn(
-        r'(\(property "Reference" "[^"]*"\s*\(at [^)]*\)(?:\s*\(unlocked yes\))?\s*\(layer "F\.SilkS"\))'
+        r'(\(property "Reference" "[^"]*"\s*\(at [^)]*\)(?:\s*\(unlocked yes\))?\s*\(layer "[FB]\.SilkS"\))'
         r'(?!\s*\(hide yes\))', r"\1 (hide yes)", board)
 
     items = []
-    for label in LABELS:
-        items += [polygon(p) for p in text(*label)]
-    for label in BACK:
-        items += [polygon([(MIRROR - x, y) for x, y in p], "B.SilkS") for p in text(*label)]
-    items += waveform(150.0, 112.5, 1.7, 1.8, "B.SilkS")
-    y = 89.0
-    while y < 147.0:
-        if not (118.5 < y < 130.0 or 86.5 < y < 100.5):  # isolator and converter
-            items.append(line((143.5, y), (143.5, min(y + 1.2, 147.0))))
+    for label, x, y, *style in LABELS:
+        items += [polygon(p) for p in text(label, *sheet(x, y), *style)]
+    for label, x, y, *style in BACK:
+        x, y = sheet(x, y)
+        items += [polygon([(MIRROR - px, py) for px, py in p], "B.SilkS") for p in text(label, MIRROR - x, y, *style)]
+    items += waveform(MIRROR - sheet(43.0, 0)[0], sheet(0, 28.2)[1], 1.1, 1.6, "B.SilkS")
+    x, y = sheet(BARRIER, 10.8)              # below the converter, which straddles the barrier
+    while y < sheet(0, H - 1)[1]:
+        items.append(line((x, y), (x, min(y + 1.2, sheet(0, H - 0.6)[1]))))
         y += 2.2
 
     end = board.rstrip().rfind(")")

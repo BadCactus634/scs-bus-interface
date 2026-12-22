@@ -4,7 +4,19 @@
 
 * 18 December 2026: licence changed from MIT to non commercial (PolyForm Noncommercial 1.0.0 for software, CC BY-NC-SA 4.0 for hardware and documentation).
 
-## 1.3 (not built yet)
+## 2.0 (not built yet)
+
+Same circuit as 1.3, new board and new case.
+
+* Board from 80 x 62 to 85.6 x 30.8 mm (4960 to about 2520 mm2): parts on both sides, 4 layers, two holes instead of four.
+* A notch in one corner takes the bus plug, so it no longer sticks out.
+* New case: two DIN modules, clips on a TH35 rail, no screws. The stepped shape and the terminal in a corner notch come from the case of
+  Edoardo's gateway; the geometry is new.
+* `hardware/outline.py` holds what board and case share, and `layout_checks.py` checks it.
+* `fab.py` handles parts on the back; `fab.sh` makes all the production files.
+* The bridge rectifier's courtyard now includes its pads.
+
+## 1.3 (never built)
 
 * From Edoardo's gateway board (mebb-it/scs-esp32), who simulated the front end: the receiver dividers R4 to R7 are
   now 0.1 % (with 1 % the threshold could miss a 2.8 V pulse), and the transmitter has a 50 mA PTC (F2) and R13 is

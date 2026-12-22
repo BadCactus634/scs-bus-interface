@@ -1,6 +1,6 @@
 """3D renders of the board into docs/images, from a temporary copy.
 
-usage: python render.py [folder with extra 3D models]
+usage: python render.py [folder with extra 3D models] [board.step instead of the renders]
 
 The copy gets a black solder mask and, for the three parts whose footprint comes from JLCPCB,
 the 3D model found in the given folder (easyeda2kicad --3d). Needs the `cad` command and the
@@ -23,7 +23,11 @@ STACKUP = """(stackup
 		(layer "F.SilkS" (type "Top Silk Screen") (color "White"))
 		(layer "F.Mask" (type "Top Solder Mask") (color "Black") (thickness 0.01))
 		(layer "F.Cu" (type "copper") (thickness 0.035))
-		(layer "dielectric 1" (type "core") (thickness 1.51) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+		(layer "dielectric 1" (type "prepreg") (thickness 0.21) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+		(layer "In1.Cu" (type "copper") (thickness 0.0152))
+		(layer "dielectric 2" (type "core") (thickness 1.06) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+		(layer "In2.Cu" (type "copper") (thickness 0.0152))
+		(layer "dielectric 3" (type "prepreg") (thickness 0.21) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
 		(layer "B.Cu" (type "copper") (thickness 0.035))
 		(layer "B.Mask" (type "Bottom Solder Mask") (color "Black") (thickness 0.01))
 		(layer "B.SilkS" (type "Bottom Silk Screen") (color "White"))
@@ -102,14 +106,17 @@ def main():
         board.write_text(text, encoding="utf-8")
         env = dict(os.environ, CAD_KICAD_3DMODELS=str(LIBRARY),
                    KICAD10_3DMODEL_DIR=str(LIBRARY))
-        for name, view in VIEWS.items():
-            target = OUT / f"{name}.png"
+        jobs = {OUT / f"{name}.png": ["render", *view, "--use-board-stackup-colors", "--width", "2400",
+                                      "--height", "1600", "--quality", "high", "--background", "transparent"]
+                for name, view in VIEWS.items()}
+        if len(sys.argv) > 2:       # the board with its parts, to check the case against
+            jobs = {Path(sys.argv[2]).resolve(): ["export", "step", "--force", "--subst-models", "--no-dnp",
+                                                  "--user-origin", "100x118.8mm"]}
+        for target, job in jobs.items():
             run = subprocess.run(
-                ["cad", "run", "kicad-cli", "pcb", "render", *view, "--use-board-stackup-colors", "--width", "2400",
-                 "--height", "1600", "--quality", "high", "--background", "transparent",
-                 "-o", str(target), str(board)], env=env, capture_output=True, text=True,
-                stdin=subprocess.DEVNULL, timeout=500)
-            print(name, "ok" if target.exists() else (run.stdout + run.stderr)[-600:])
+                ["cad", "run", "kicad-cli", "pcb", *job, "-o", str(target), str(board)], env=env,
+                capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=500)
+            print(target.name, "ok" if target.exists() else (run.stdout + run.stderr)[-600:])
 
 
 if __name__ == "__main__":
