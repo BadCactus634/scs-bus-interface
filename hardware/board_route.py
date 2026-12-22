@@ -5,7 +5,7 @@ from cad.kicad import route
 B = "scs-interface.kicad_pcb"
 # the order was found by trying many: the board routes completely with this one
 PLAN = [
-    "UDM_J", "SCL", "TX_SCS", "IO8", "+3V3", "BOOT", "CC2", "UDM", "RX_SCS", "UDP_J", "LED_ACT", "CC1", "SDA",
+    "UDM_J", "TX_SCS", "IO8", "+3V3", "BOOT", "CC2", "UDM", "RX_SCS", "UDP_J", "LED_ACT", "CC1",
     "UDP", "BUF_OUT", "IO2", "GATE", "OS", "USB_5V", "CMP_OUT", "SIG", "REF", "TX_B", "BUS_A", "PTC_OUT", "AC2",
     "TX_PTC", "3V3B", "VBUS", "USER_BTN", "AC1", "BUS_B", "SUP_D", "SUP_IN", "DRAIN", "LED_USER", "TX_L",
     "LED3_A", "EN", "LED1_A", "LED2_A", "PWR_D", "PI_TO_ESP", "PWR_L", "LED4_A", "CONV_5V", "+5V", "CONV_IN",

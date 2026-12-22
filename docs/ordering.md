@@ -1,6 +1,6 @@
 # Ordering from JLCPCB
 
-Revision 2.0 has not been built yet: the first order is a prototype run. Five bare boards is the minimum, of which
+Revision 2.1 has not been built yet: the first order is a prototype run. Five bare boards is the minimum, of which
 only two need to be assembled.
 
 If the board is going on a video door entry system, [measure it](measurements.md) before ordering: the result can
@@ -11,7 +11,7 @@ still change the hardware.
 | File | What |
 |---|---|
 | `gerbers-jlcpcb.zip` | the bare board, drill file included |
-| `bom-jlcpcb.csv` | parts JLCPCB mounts: everything except the bus socket J1 |
+| `bom-jlcpcb.csv` | parts JLCPCB mounts: everything except the bus socket J1 and the UART header J3 |
 | `cpl-jlcpcb.csv` | where they go |
 
 ## Step by step
@@ -23,10 +23,10 @@ still change the hardware.
    parts). Choose **Standard**: Economic only does one side.
    Standard asks for at least 70 x 70 mm, so JLCPCB adds two edge rails to a smaller board: accept them (on the long sides) and snap them off.
 5. **Next**, then upload `bom-jlcpcb.csv` as BOM and `cpl-jlcpcb.csv` as CPL.
-6. In the part list every line must be matched and in stock: 48 lines. The through hole parts (UART header J3, converter U8)
-   are soldered by hand by JLCPCB, for a small labour fee. The bus socket J1 is not in the list: you solder it.
+6. In the part list every line must be matched and in stock: 46 lines. The through hole converter U8
+   is soldered by hand by JLCPCB, for a small labour fee. The bus socket J1 is not in the list: you solder it. J3 stays empty.
 7. **Placement preview**: this is the step that matters. Check pin 1 of U1 to U8 and Q1, the cathode bar of the diodes and of the TVS D2, the polarity of
-   the LEDs and of the capacitor C16, and that J2 (USB) and J4 (Qwiic) point out of the board. If a part is turned, rotate it in the preview.
+   the LEDs and of the capacitor C16, and that J2 (USB) points out of the board. If a part is turned, rotate it in the preview.
    Look at both sides: U1 to U5 and Q1 are on the back, and rotations on the back are the easiest thing to get wrong.
 8. Product description: electronic development board, hobby use. Add to cart, choose shipping, pay. Wait for their engineering check and answer if they ask about a part.
 
@@ -46,7 +46,7 @@ Estimate for 5 boards, not a quote (late 2026). Most of it is fixed:
 | Bare boards, 4 layers | see the quote |
 | Assembly setup, Standard, both sides (25 for one side) | about 51 |
 | Stencil | about 8 to 16 |
-| Extended part fees, about 3 for each extended part type | about 66 (22 types) |
+| Extended part fees, about 3 for each extended part type | about 63 (21 types) |
 | Hand soldering of the through hole parts | about 5 |
 | Components, 5 boards | about 55 (the converter alone is about 24) |
 | Shipping | 20 and more |

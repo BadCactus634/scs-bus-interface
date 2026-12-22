@@ -75,10 +75,9 @@ def base():
     p -= box(WALL, WALL, FLOOR, POCKET_X - WALL, POCKET_Y + POCKET_WALL + 1, POCKET_FLOOR - WALL)
     p -= box(-1, WALL, POCKET_FLOOR, POCKET_X + 1, POCKET_Y, 60)
 
-    # connectors on the top end: the USB opening takes the body of a plug
-    usb, qwiic = at(0, pcb.USB_Y)[1], at(0, pcb.QWIIC_Y)[1]
+    # on the top end: the USB opening takes the body of a plug
+    usb = at(0, pcb.USB_Y)[1]
     p -= fillet(box(L - 3, usb - 6.2, ZT - 1.9, L + 1, usb + 6.2, ZT + 5.2).edges().filter_by(Axis.X), 2)
-    p -= fillet(box(L - 3, qwiic - 4.5, ZT - 0.2, L + 1, qwiic + 4.5, ZT + 5.0).edges().filter_by(Axis.X), 1)
     for i in range(6):                                    # air: cold in at the bottom end, warm out at the top
         y = 8.75 + 3.5 * i
         p -= box(L - 3, y - 0.8, 7, L + 1, y + 0.8, 21)

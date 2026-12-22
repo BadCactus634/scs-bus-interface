@@ -4,7 +4,17 @@
 
 * 18 December 2026: licence changed from MIT to non commercial (PolyForm Noncommercial 1.0.0 for software, CC BY-NC-SA 4.0 for hardware and documentation).
 
-## 2.0 (not built yet)
+## 2.1 (not built yet)
+
+The bus front end (input, receiver, transmitter, isolator) is unchanged.
+
+* Qwiic connector and its pull ups removed.
+* The UART header is no longer fitted: J3 is five bare holes, marked with the 50 mA it can give.
+* R27 from 100 to 47 ohm, 0.75 W: with 100 ohm the supply from the bus would collapse at 20 V with WiFi always listening.
+* New `sim/supply.py`: the ESP32 fed by the bus alone, from 18 to 27 V.
+* Case: no opening for the Qwiic connector.
+
+## 2.0 (never built)
 
 Same circuit as 1.3, new board and new case.
 

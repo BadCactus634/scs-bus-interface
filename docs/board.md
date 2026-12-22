@@ -19,7 +19,7 @@ The inner layers are ground, split by the isolation barrier like the outer ones;
 ========================= digital isolator (CA-IS3721LS) =========================
                              RX = GPIO3               TX = GPIO10
                                         ESP32-C3-MINI-1
-                      USB-C, UART header, Qwiic, buttons, LEDs
+                      USB-C, UART pads, buttons, LEDs
 ```
 
 ## Requirements it was designed to
@@ -41,7 +41,17 @@ The inner layers are ground, split by the isolation barrier like the outer ones;
 
 **Transmitter.** The signal is AC coupled (1 nF, 100 k) into a Schmitt buffer, so a pulse can only last so long. The MOSFET pulls the bus through a 50 mA PTC (F2), 82 Ω (2 W) and 10 µH. The AC coupling protects against a stuck output; the PTC protects against a shorted MOSFET or firmware that keeps sending pulses forever (it opens in under 5 s in every simulated case, where a plain 100 Ω resistor would burn).
 
-**Supply.** The bus side runs from the bus through a linear regulator. The logic side gets 5 V from USB or from an isolated 6 W converter that is always fed by the bus (10 mH, 100 Ω and 100 µF keep its switching noise off the bus); the two 5 V sources are joined with diodes, so either one is enough. Bus power is always on: a bus is wired to the board anyway. Average draw is about 25 to 35 mA, up to 140 mA for a few milliseconds when WiFi starts. **Check the video with the board connected.**
+**Supply.** The bus side runs from the bus through a linear regulator. The logic side gets 5 V from USB or from an isolated 6 W converter that is always fed by the bus (10 mH, 47 Ω and 100 µF keep its switching noise off the bus); the two 5 V sources are joined with diodes, so either one is enough. Bus power is always on: a bus is wired to the board anyway. **Check the video with the board connected.**
+
+What the bus has to give, from `sim/supply.py` (logic side only, the bus side adds less than 10 mA):
+
+| ESP32-C3 | From a 27 V bus | Lowest bus voltage |
+|---|---|---|
+| WiFi in modem sleep (the ESP-IDF default) | about 10 mA | 18 V |
+| WiFi always listening | about 25 to 30 mA, peaks of 40 | 18 V |
+| the same, plus 50 mA taken from J3 | about 45 mA, peaks of 60 | 22 V |
+
+At power up it takes up to 250 mA for a few milliseconds. A MyHOME supply gives 600 mA (E49) or 1.2 A (E46ADCN) for the whole system: count this board as one more device and check what is left. On a long line what matters is the voltage where the board is connected; next to the supply, in the panel, it is the highest.
 
 **Isolator.** The "L" version keeps its outputs low when the other side is off, so the transmitter stays off when the ESP32 is unpowered.
 
@@ -51,9 +61,10 @@ The inner layers are ground, split by the isolation barrier like the outer ones;
 |---|---|
 | SCS BUS | pluggable terminal, 5.08 mm (2EDG family). Right angle socket (C441204, you solder it) and plug (C440880), bought separately |
 | USB | power, programming and serial, all through the ESP32-C3's native USB (hold BOOT, press RESET, flash). No header is needed to program it |
-| UART | 5V, 3V3, GND, TXD (from the board), RXD (into the board). 3.3 V logic. The 5V pin is for feeding the Pi: do not feed the board from it |
-| QWIIC | GND, 3V3 (from the board), SDA (GPIO6), SCL (GPIO7), 4.7 k pull ups. Usable as UART from firmware. To a LILYGO T3-S3 (Qwiic: GND, 3V3, IO43 TX, IO44 RX) with a 1 to 1 cable: GPIO6 is RX, GPIO7 is TX, leave 3V3 unconnected |
+| UART (J3) | five bare holes, 2.54 mm: 5V, 3V3, GND, TX (from the board), RX (into the board). 3.3 V logic. For a Raspberry Pi or another microcontroller: solder a header if you need one |
 | RESET, BOOT, USER | EN, GPIO9, GPIO1 |
+
+**Feeding something from J3.** The 5V and 3V3 pins together can give 50 mA at most (`MAX 50mA` on the board), and less if the bus is under 22 V. Anything that takes more, such as a Raspberry Pi or a LoRa board, needs its own supply: then connect only GND, TX and RX. Do not feed the board from J3.
 
 | LED | Meaning |
 |---|---|
@@ -70,7 +81,6 @@ The inner layers are ground, split by the isolation barrier like the outer ones;
 | 3 | SCS receive |
 | 4 | ACT LED |
 | 5 | USR LED |
-| 6, 7 | Qwiic SDA, SCL |
 | 9 | BOOT |
 | 10 | SCS transmit |
 | 18, 19 | USB |
@@ -84,7 +94,11 @@ Found while comparing with Edoardo's gateway board (mebb-it/scs-esp32), which ha
 * **TX timing.** Bytes leave about 1060 to 1070 us apart and a frame must not be interrupted. The ESP32-C3 has one core, so send with the RMT peripheral and keep the transmit path out of anything that stalls on flash writes or WiFi; a software loop is not enough.
 * **TX rate.** No more than 5 frames per second on average (the 50 mA PTC F2 is in the transmit path). Read RX before each pulse: if the bus is already low, someone else is sending, so give up and retry after a pause.
 * **Start up.** TX (GPIO10) must stay low while booting and resetting. The 10 k pull-down on the logic side guarantees it, so never drive it high before transmission is enabled.
-* **Power.** The converter behind the 100 ohm series resistor can pass about 1.8 W from the bus. The average draw of the ESP32-C3 with WiFi is well under that, but measure the current from the bus with WiFi on before relying on it.
+* **Power.** Leave WiFi modem sleep on: it cuts the draw from the bus to a third. Measure the current from the bus with WiFi on before relying on the numbers above.
+
+## WiFi inside a metal panel
+
+The module's antenna is on the board, and a closed metal panel can block it. The ESP32-C3-MINI-1U-N4 (C2911374, about the same price) has a connector for an external antenna instead and the same pads in the JLCPCB library: change that one line of the parts list, and lead the antenna cable out of the panel. Not tried yet; the case has no hole for the cable.
 
 ## Test points
 
@@ -93,5 +107,7 @@ Found while comparing with Edoardo's gateway board (mebb-it/scs-esp32), which ha
 ## Simulation
 
 `sim/check.py` runs the front end in ngspice and checks 38 conditions: every pulse detected with the bus at 20, 27 and 28 V, pulses of 3 and 6 V, the shape measured on a real system (dip and bounce, also weaker and stronger) and the comparator offset at both extremes; swapped terminals; no false pulse with 1 Vpp of 1 and 5 MHz; a 35 µs transmit pulse and 8 bits in a row at both extremes of buffer and MOSFET thresholds; release of a stuck transmitter (79 to 143 µs). All pass.
+
+`sim/supply.py` checks that the bus alone can feed the ESP32 at 18, 20, 22 and 27 V.
 
 The simulation uses simplified models, in particular for the bus and its power supply. It does not replace measurements.

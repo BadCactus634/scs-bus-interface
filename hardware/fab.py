@@ -20,9 +20,9 @@ from parts import BLOCKS
 HERE = Path(__file__).parent
 OUT = HERE.parent / "production"
 CACHE = HERE / "rotations.json"
-# JLCPCB mounts every part on the board, through hole ones included, except the bus socket: two
-# pins, sold together with its plug for less than JLCPCB asks to fit it.
-SOLDERED_BY_YOU = ("J1",)
+# JLCPCB mounts every part on the board, through hole ones included, except the bus socket (two pins,
+# sold together with its plug for less than JLCPCB asks to fit it) and the UART header, left as bare holes.
+SOLDERED_BY_YOU = ("J1", "J3")
 # electrolytic capacitors: their rotation has to be checked like the other polarised parts
 POLARISED = ("C16",)
 # these have no polarity to get wrong and their footprints are centred

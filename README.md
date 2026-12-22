@@ -4,7 +4,7 @@ A small board that reads and writes the BTicino / Legrand SCS bus (MyHOME automa
 
 ![The board](docs/images/board-angle.png)
 
-> **Status: revision 2.0, not built yet.** The circuit passes simulation, ERC and DRC, and the receiver was tuned on [measurements](docs/measurements.md) of a real MyHOME automation bus (the video door entry is still to be measured), but no board has been assembled or connected to a bus. If you order it now you are ordering a prototype. Photos of the real board will land here when it arrives.
+> **Status: revision 2.1, not built yet.** The circuit passes simulation, ERC and DRC, and the receiver was tuned on [measurements](docs/measurements.md) of a real MyHOME automation bus (the video door entry is still to be measured), but no board has been assembled or connected to a bus. If you order it now you are ordering a prototype. Photos of the real board will land here when it arrives.
 
 ## What it does
 
@@ -12,7 +12,7 @@ A small board that reads and writes the BTicino / Legrand SCS bus (MyHOME automa
 * Galvanically isolated, and powered from the bus alone through an isolated converter. USB also works, and flashes the ESP32-C3.
 * The receive threshold follows the bus level, so it does not care whether the bus sits at 20 or 28 V.
 * The transmit pulse is limited in hardware: if the firmware hangs with the output high, the bus is released within 200 µs.
-* ESP32-C3 with PCB antenna, USB-C (power, programming, serial), a UART header for a Raspberry Pi and a Qwiic connector (I2C or UART).
+* ESP32-C3 with PCB antenna, USB-C (power, programming, serial) and pads for a UART header, to connect a Raspberry Pi or another microcontroller.
 * Reset, boot and user buttons, LEDs for power, bus, activity and one free for you.
 * 86 x 31 mm, made for a [DIN rail case](docs/case.md) two modules wide that you can print, without screws.
 
@@ -67,4 +67,4 @@ Free for non commercial use: software under [PolyForm Noncommercial 1.0.0](licen
 
 ## In italiano
 
-Scheda per leggere e scrivere sul bus SCS BTicino (automazione MyHOME e videocitofono 2 fili) con un ESP32. È la revisione 2.0, ancora da costruire e provare. La documentazione è in inglese perché SCS si usa anche fuori dall'Italia; il racconto in italiano è su [natmus.net](https://natmus.net).
+Scheda per leggere e scrivere sul bus SCS BTicino (automazione MyHOME e videocitofono 2 fili) con un ESP32. È la revisione 2.1, ancora da costruire e provare. La documentazione è in inglese perché SCS si usa anche fuori dall'Italia; il racconto in italiano è su [natmus.net](https://natmus.net).

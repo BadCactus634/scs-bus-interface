@@ -52,6 +52,8 @@ PARTS = {
     "scs:Converter_URB_S_6WR3": ("C3031185", 8.89, -2.25, 12.0),
 }
 
+NOT_FITTED = ["Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical"]     # J3: bare holes
+
 
 def end_of(text, start):
     """Index of the parenthesis that closes the one at start."""
@@ -103,6 +105,11 @@ def main():
             text = text.replace("(setup\n", "(setup\n\t\t" + STACKUP, 1)
         if len(sys.argv) > 1:
             text = add_models(text, Path(sys.argv[1]).resolve())
+        for name in NOT_FITTED:
+            at = text.index(f'(footprint "{name}"')
+            model = text.index("(model", at)
+            assert model < end_of(text, at)
+            text = text[:model] + text[end_of(text, model) + 1:]
         board.write_text(text, encoding="utf-8")
         env = dict(os.environ, CAD_KICAD_3DMODELS=str(LIBRARY),
                    KICAD10_3DMODEL_DIR=str(LIBRARY))

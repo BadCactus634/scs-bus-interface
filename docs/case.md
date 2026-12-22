@@ -8,8 +8,8 @@
 
 * **On the front**: light holes for BUS, PWR, ACT and USR, and pin holes for RESET, BOOT and USER (a straightened paper clip, at least 25 mm long).
 * **Bus terminal**: the plug sits in a pocket at the bottom right, flush with the case. Wires come in from below, screws face you. No need to open the case to connect it.
-* **USB-C and Qwiic**: on the top end. The USB opening takes the body of a plug up to 12.4 x 7.1 mm.
-* **UART header**: inside, take the lid off.
+* **USB-C**: on the top end. The opening takes the body of a plug up to 12.4 x 7.1 mm.
+* **UART pads**: inside, take the lid off.
 * **Rail**: TH35, 7.5 mm deep. Hook the top first, then push the bottom until it clicks. To remove it, pull the tab at the bottom down with a screwdriver.
 * **Lid**: four bumps click into the side walls. There is a slot at the top end to pry it off.
 

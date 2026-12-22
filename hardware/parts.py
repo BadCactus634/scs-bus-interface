@@ -136,8 +136,8 @@ M = "7 ESP32-C3"
 module = {str(n): "GND" for n in [1, 2, 11, 14] + list(range(36, 54))}
 module.update({str(n): None for n in (4, 7, 9, 10, 15, 17, 24, 25, 28, 29, 32, 33, 34, 35)})
 module.update({"3": "+3V3", "8": "EN", "5": "IO2", "6": "RX_SCS", "16": "TX_SCS",
-               "18": "LED_ACT", "12": None, "13": "USER_BTN", "19": "LED_USER", "20": "SDA",
-               "21": "SCL", "22": "IO8", "23": "BOOT", "26": "UDM", "27": "UDP",
+               "18": "LED_ACT", "12": None, "13": "USER_BTN", "19": "LED_USER", "20": None,
+               "21": None, "22": "IO8", "23": "BOOT", "26": "UDM", "27": "UDP",
                "30": "PI_TO_ESP", "31": "ESP_TO_PI"})
 part(M, "U7", "lcsc:ESP32-C3-MINI-1-N4", "lcsc:WIFIM-SMD_ESP32-C3-MINI-1",
      "ESP32-C3-MINI-1-N4", "C2838502", module)
@@ -168,7 +168,7 @@ part(H, "D10", "Device:LED", "LED_SMD:LED_0603_1608Metric", "RED BUS ON", "C2286
 part(H, "SW3", "Switch:SW_Push", "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
      "USER", "C318884", {"1": "USER_BTN", "2": "GND"})
 part(H, "J3", "Connector_Generic:Conn_01x05",
-     "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical", "Raspberry Pi UART",
+     "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical", "UART (not fitted)",
      "C492404", {"1": "+5V", "2": "+3V3", "3": "GND", "4": "ESP_TO_PI", "5": "PI_TO_ESP"})
 tp(H, "TP7", "GND")
 tp(H, "TP8", "+3V3")
@@ -176,17 +176,11 @@ for n in range(1, 3):
     part(H, f"H{n}", "Mechanical:MountingHole", "MountingHole:MountingHole_3.2mm_M3",
          "M3", "", {})
 
-E = "9 Expansion (I2C or UART)"
-part(E, "J4", "Connector_Generic:Conn_01x04",
-     "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal", "QWIIC", "C160404",
-     {"1": "GND", "2": "+3V3", "3": "SDA", "4": "SCL"})
-r(E, "R23", "4.7k", "+3V3", "SDA")
-r(E, "R24", "4.7k", "+3V3", "SCL")
-
-P = "10 Power from the bus (isolated)"
+P = "9 Power from the bus (isolated)"
 part(P, "D12", "Device:D_Schottky", "Diode_SMD:D_SMA", "SS34", "C8678",
      {"2": "VBUS", "1": "PWR_D"})
-part(P, "R27", "Device:R", "Resistor_SMD:R_1206_3216Metric", "100", "C17901",
+# 47 ohm, not 100: with 100 the supply collapses at 20 V when the radio is always listening (sim/supply.py)
+part(P, "R27", "Device:R", "Resistor_SMD:R_1206_3216Metric", "47 0.75W", "C3008836",
      {"1": "PWR_D", "2": "PWR_L"})
 part(P, "L4", "Device:L", "Inductor_SMD:L_Changjiang_FNR6045S", "10mH", "C168108",
      {"1": "PWR_L", "2": "CONV_IN"})
