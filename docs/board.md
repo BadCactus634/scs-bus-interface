@@ -43,6 +43,8 @@ The inner layers are ground, split by the isolation barrier like the outer ones;
 
 **Supply.** The bus side runs from the bus through a linear regulator. The logic side gets 5 V from USB or from an isolated 6 W converter that is always fed by the bus (10 mH, 47 Ω and 100 µF keep its switching noise off the bus); the two 5 V sources are joined with diodes, so either one is enough. Bus power is on unless you cut JP1. **Check the video with the board connected.**
 
+**Known limit.** If C16, C17 or the converter input failed short, about 260 mA would flow, which is not enough to open F1: R27 would take about 3 W, far above its 0.75 W, and L4 as much. R27 is expected to overheat and burn open, which ends the fault; this has not been tried. It takes a part failing first, so no extra fuse was added.
+
 **Not taking power from the bus.** Cut the thin copper bridge between the two pads of JP1 (`CUT = USB POWER ONLY` on the board) and the converter is off the bus: the logic side then needs the USB. Do it if the converter disturbs the video, or if the bus is shared and you do not want to load it. The bus side still takes a few milliamps. A drop of solder on JP1 puts it back.
 
 What the bus has to give, from `sim/supply.py` (logic side only, the bus side adds less than 10 mA):
