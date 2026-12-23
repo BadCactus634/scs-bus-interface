@@ -45,6 +45,8 @@ tools/        owmonitor.py, a read only OpenWebNet logger and decoder
 docs/         documentation and renders
 ```
 
+## Build
+
 The board is generated from `hardware/parts.py`: edit the table, run `cad run schematic.py`, then `sh build_board.sh` and, for the production files, `sh fab.sh`. The outline and the positions the case depends on are in `hardware/outline.py`, which the case reads too. The scripts use [text-to-cad](https://github.com/earthtojake/text-to-cad) to drive KiCad without its interface. You can also just open the `.kicad_pro` in a recent KiCad (the files are saved by a 10.99 nightly; for KiCad 10 use `kicad-cli project downgrade`).
 
 ## Not included
@@ -57,14 +59,16 @@ The SCS bus is SELV, but it is in the same building as 230 V. Work on the bus te
 
 This project is not made or endorsed by BTicino or Legrand. SCS, MyHOME and BTicino are their trademarks.
 
+## Security
+
+See [SECURITY.md](SECURITY.md).
+
 ## Credits
 
 Designed by **Stefano Rossi**, [natmus.net](https://natmus.net), [@BadCactus634](https://github.com/BadCactus634).
 
 It would not exist without the people who studied this bus first: G. Pagani (guidopic), Michael Stapelberg, r0bb10 and the others listed in [sources](docs/sources.md).
 
+## License
+
 Free for non commercial use: software under [PolyForm Noncommercial 1.0.0](licenses/PolyForm-Noncommercial-1.0.0.md), hardware, case and documentation under [CC BY-NC-SA 4.0](licenses/CC-BY-NC-SA-4.0.txt), see [LICENSE](LICENSE). Selling it or using it in a commercial product needs the author's written permission. Third party material is listed in [THIRD-PARTY.md](THIRD-PARTY.md).
-
-## In italiano
-
-Scheda per leggere e scrivere sul bus SCS BTicino (automazione MyHOME e videocitofono 2 fili) con un ESP32. È la revisione 2.3, ancora da costruire e provare. La documentazione è in inglese perché SCS si usa anche fuori dall'Italia; il racconto in italiano è su [natmus.net](https://natmus.net).
